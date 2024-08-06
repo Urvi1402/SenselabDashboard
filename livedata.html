@@ -1,0 +1,55 @@
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    
+</head>
+<body>
+    <div class="navbar"><span>Real-Time Chart with Plotly.js</span></div>
+    <div class="wrapper">
+        <div id="chart"></div>
+        <script>
+            async function chartIT() {
+                const data = await getData();
+                Plotly.newPlot('chart', [{
+                    x: data.xs,
+                    y: data.ys,
+                    type: 'scatter', // Use 'scatter' for line plots; specify mode if needed
+                    mode: 'lines+markers', // This draws lines and markers; remove '+markers' if undesired
+                    name: 'GSR Data',
+                    fill: 'tozeroy',
+                    fill: false,
+                    fillcolor: 'rgba(255, 99, 132, 0.2)',
+                    line: {
+                        color: 'rgba(255, 0, 80, 1)',
+                    }
+                }], {
+                    title: 'GSR Data VS Time Stamp',
+                });
+            }
+
+            async function getData() {
+                const xs = [];
+                const ys = [];
+                const response = await fetch('heart.csv');
+                const data = await response.text();
+                
+                const table = data.split('\n').slice(1);
+                table.forEach(row => {
+                    const columns = row.split(',');
+                    const timeStamp = columns[0];
+                    const gsr = columns[1];
+                    xs.push(timeStamp);
+                    ys.push(gsr);
+                    
+                });
+                return { xs, ys };
+            }
+
+            setTimeout(chartIT, 550); // Introduce an artificial delay of 5500ms
+
+        </script>
+    </div>
+</body>
+</html>
+

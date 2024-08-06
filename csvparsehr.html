@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Fetching Data and Plotting</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.8.0"></script>
+    
+</head>
+  <body>
+    <h1>Timestamp VS HR Data</h1>
+    <canvas id="chart" width="600" height="240"></canvas>
+
+    <script>
+
+        async function fetchData() {
+          const response = await fetch('heart.csv');
+          const data = await response.text();
+          return data;
+        }
+
+        async function chartIT() {
+          const data = await fetchData();
+          const ctx = document.getElementById('chart').getContext('2d');
+          const myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: [],
+              datasets: [{
+                label: 'HR Data VS Time Stamp',
+                data: [],
+                fill: false,
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                borderColor: 'rgba(255, 0, 80, 1)',
+              }]
+            },
+          });
+
+          const rows = data.split('\n').slice(1); // Skip the header row
+          let rowIndex = 0;
+
+          const interval = setInterval(() => {
+            if (rowIndex >= rows.length) {
+              clearInterval(interval);
+              return;
+            }
+
+            const row = rows[rowIndex];
+            const columns = row.split(',');
+            const Time_stamp = columns[0];
+            const HR = columns[2];
+
+            myChart.data.labels.push(Time_stamp);
+            myChart.data.datasets[0].data.push(HR);
+            myChart.update();
+
+            rowIndex++;
+          }, 500);
+        }
+
+        chartIT();
+     
+      /*async function getData() {
+        //const response = await fetch('testdata.csv');
+        const xs = [];
+        const ys = [];
+        const response = await fetch('heart.csv');
+        const data = await response.text();
+        
+        //console.log(data);
+        const table = data.split('\n').slice(1);  //delete the first row
+        table.forEach(row => {                   //each element of array is a row,for each allows us to apply something to each element of the array
+            const columns = row.split(',');
+            const Time_stamp = columns[0];
+            xs.push(Time_stamp);
+            const GSR = columns[1];
+            ys.push(GSR);
+            console.log(Time_stamp, GSR); 
+        });
+        return {xs, ys};
+        
+        
+      }*/
+    </script>
+  </body>
+</html>
