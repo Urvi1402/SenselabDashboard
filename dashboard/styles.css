@@ -1,330 +1,507 @@
 
+/* body {*/
+/*  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;*/
+/*  margin: 0;*/
+/*  padding: 20px;*/
+/*}*/
+
+/*header {*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  justify-content: space-between;*/
+/*  background-color: #f1f1f1;*/
+/*  padding: 20px;*/
+/*  text-align: center;*/
+/*  margin-top: -20px;*/
+/*  margin-bottom: 20px;*/
+/*  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);*/
+/*  position: relative;*/
+/*  z-index: 10;*/
+/*}*/
+
+/*h1 {*/
+/*  color: #333;*/
+/*  font-size: 24px;*/
+/*  margin: 0;*/
+/*}*/
+
+/*.dashboard {*/
+/*  display: grid;*/
+/*  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));*/
+/*  grid-gap: 20px;*/
+/*  max-width: 900px;*/
+/*  margin: 0 auto;*/
+/*  justify-items: center;*/
+/*}*/
+
+/*.widget {*/
+/*  position: relative;*/
+/*  background-color: #fff;*/
+/*  border-radius: 4px;*/
+/*  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);*/
+/*  padding: 20px;*/
+/*  text-align: center;*/
+/*  cursor: pointer;*/
+/*  transition: transform 0.3s ease;*/
+/*  width: 400px;*/
+/*  justify-self: start;*/
+/*  margin-left: 20px;*/
+/*}*/
+
+/*.widget:hover {*/
+/*  transform: translateY(-5px);*/
+/*}*/
+
+/*.widget img {*/
+/*  width: 100%;*/
+/*  height: 200px;*/
+/*  object-fit: cover;*/
+/*  border-radius: 4px;*/
+/*  margin-bottom: 10px;*/
+/*}*/
+
+/*.widget h3 {*/
+/*  font-size: 18px;*/
+/*  margin-bottom: 5px;*/
+/*}*/
+
+/*.widget p {*/
+/*  font-size: 14px;*/
+/*  color: #666;*/
+/*}*/
+
+/*.filters {*/
+/*  margin-bottom: 20px;*/
+/*}*/
+
+/*.filters label {*/
+/*  margin-right: 10px;*/
+/*}*/
+
+/*.filters select {*/
+/*  padding: 5px;*/
+/*  font-size: 16px;*/
+/*}*/
+
+
+/*.widget-menu {*/
+/*  position: absolute;*/
+/*  top: 10px;*/
+/*  right: 10px;*/
+/*  cursor: pointer;*/
+/*  font-size: 20px;*/
+/*  color: #333;*/
+/*}*/
+
+/*.widget-options {*/
+/*  display: none;*/
+/*  position: absolute;*/
+/*  top: 30px;*/
+/*  right: 0;*/
+/*  background-color: #fff;*/
+/*  border-radius: 4px;*/
+/*  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);*/
+/*  padding: 10px;*/
+/*  z-index: 20;*/
+/*}*/
+
+/*.widget-options.show {*/
+/*  display: block;*/
+/*}*/
+
+/*.widget-option {*/
+/*  cursor: pointer;*/
+/*  padding: 10px;*/
+/*  border-radius: 4px;*/
+/*  margin-bottom: 5px;*/
+/*}*/
+
+/*.widget-option:hover {*/
+/*  background-color: #f1f1f1;*/
+/*}*/
 
 
 
 
+/* Global Styles */
+/*body {*/
+/*  font-family: 'Roboto', Arial, sans-serif; !* Modern, clean font *!*/
+/*  margin: 0;*/
+/*  padding: 20px;*/
+/*  background-color: #f5f5f5;  !* Subtle background color *!*/
+/*}*/
 
-  /* body {
-    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
-    margin: 0;
-    padding: 20px;
-  }
+/*h1, h3 {*/
+/*  font-family: 'Montserrat', sans-serif;*/
+/*  color: #333;*/
+/*}*/
 
-  header {
-    background-color: #f1f1f1;
-    padding: 20px;
-    text-align: center;
-    margin-top: -20px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    position: relative;
-    z-index: 10;
-  }
+/*h1 {*/
+/*  font-size: 26px;*/
+/*}*/
 
-  h1 {
-    color: #333;
-    font-size: 24px;
-    margin: 0;
-  }
+/*!* Header Styles *!*/
+/*!*header {*!*/
+/*!*  background-color: #007bff;  !* Distinct blue header *!*!*/
+/*!*  color: #fff;*!*/
+/*!*  padding: 20px;*!*/
+/*!*  text-align: center;*!*/
+/*!*  margin-bottom: 20px;*!*/
+/*!*  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);*!*/
+/*!*  position: relative;*!*/
+/*!*  z-index: 10;*!*/
+/*!*  display: flex;*!*/
+/*!*  justify-content: space-between;*!*/
+/*!*}*!*/
+/*!* Header Styles *!*/
+/*header {*/
+/*  background-color: #fff; !* Keep the background white *!*/
+/*  color: #333;  !* Darker text for contrast *!*/
+/*  padding: 20px;*/
+/*  text-align: center;*/
+/*  margin-bottom: 20px;*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); !* Adds a soft shadow for elevation *!*/
+/*  border-radius: 8px; !* Slight rounding of the corners *!*/
+/*  position: relative;*/
+/*  z-index: 10;*/
+/*  max-width: 1200px;*/
+/*  margin: 0 auto; !* Centering the header *!*/
+/*}*/
 
-  .dashboard {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    grid-gap: 20px;
-    max-width: 900px;
-    margin: 0 auto;
-    justify-items: center;
-  }
+/*button#createProjectBtn {*/
+/*  background-color: #28a745;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 10px 20px;*/
+/*  cursor: pointer;*/
+/*  font-size: 14px;*/
+/*  border-radius: 5px;*/
+/*  transition: background-color 0.3s ease;*/
+/*}*/
 
-  .widget {
-    background-color: #fff;
-    border-radius: 4px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.3s ease;
-    width: 400px;
-    justify-self: start;
-    margin-left: 20px;
-  }
+/*button#createProjectBtn:hover {*/
+/*  background-color: #218838;*/
+/*}*/
 
-  .widget:hover {
-    transform: translateY(-5px);
-  }
+/*!* Dashboard Grid Layout *!*/
+/*!*.dashboard {*!*/
+/*!*  display: grid;*!*/
+/*!*  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));*!*/
+/*!*  gap: 20px;*!*/
+/*!*  max-width: 1200px;*!*/
+/*!*  margin: 0 auto;*!*/
+/*!*  justify-items: center;*!*/
+/*!*}*!!* Dashboard Grid Layout *!*/
+/*.dashboard {*/
+/*  display: grid;*/
+/*  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));*/
+/*  grid-gap: 20px;*/
+/*  max-width: 900px;*/
+/*  margin: 20px auto;  !* Add margin-top to create space between header and tiles *!*/
+/*  justify-items: center;*/
+/*}*/
 
-  .widget img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: 10px;
-  }
+/*!* Widget (Project Tile) Styles *!*/
+/*.widget {*/
+/*  background-color: white;*/
+/*  border-radius: 8px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  padding: 20px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*  width: 100%;*/
+/*  max-width: 300px;*/
+/*  text-align: center;*/
+/*  cursor: pointer;*/
+/*}*/
 
-  .widget h3 {
-    font-size: 18px;
-    margin-bottom: 5px;
-  }
+/*.widget:hover {*/
+/*  transform: translateY(-5px);*/
+/*  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*/
+/*}*/
 
-  .widget p {
-    font-size: 14px;
-    color: #666;
-  }
+/*.widget img {*/
+/*  width: 100%;*/
+/*  height: auto;*/
+/*  border-radius: 6px;*/
+/*  margin-bottom: 15px;*/
+/*}*/
 
-  .filters {
-    margin-bottom: 20px;
-  }
-
-  .filters label {
-    margin-right: 10px;
-  }
-
-  .filters select {
-    padding: 5px;
-    font-size: 16px;
-  } */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  /* body {
-    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
-    margin: 0;
-    padding: 20px;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background-color: #f1f1f1;
-    padding: 20px;
-    text-align: center;
-    margin-top: -20px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    position: relative;
-    z-index: 10;
-  }
-
-  h1 {
-    color: #333;
-    font-size: 24px;
-    margin: 0;
-  }
-
-  .dashboard {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    grid-gap: 20px;
-    max-width: 900px;
-    margin: 0 auto;
-    justify-items: center;
-  }
-
-  .widget {
-    background-color: #fff;
-    border-radius: 4px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.3s ease;
-    width: 400px;
-    justify-self: start;
-    margin-left: 20px;
-  }
-
-  .widget:hover {
-    transform: translateY(-5px);
-  }
-
-  .widget img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: 10px;
-  }
-
-  .widget h3 {
-    font-size: 18px;
-    margin-bottom: 5px;
-  }
-
-  .widget p {
-    font-size: 14px;
-    color: #666;
-  }
-
-  .filters {
-    margin-bottom: 20px;
-  }
-
-  .filters label {
-    margin-right: 10px;
-  }
-
-  .filters select {
-    padding: 5px;
-    font-size: 16px;
-  }
-
-  .settings-icon {
-    cursor: pointer;
-    font-size: 20px;
-  }
-
-  .settings-menu {
-    display: none;
-    position: absolute;
-    top: 60px;
-    right: 20px;
-    background-color: #fff;
-    border-radius: 4px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    padding: 10px;
-    z-index: 20;
-  }
-
-  .settings-menu.show {
-    display: block;
-  }
-
-  .setting-option {
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 4px;
-    margin-bottom: 5px;
-  }
-
-  .setting-option:hover {
-    background-color: #f1f1f1;
-  }
+/*.widget h3 {*/
+/*  font-size: 18px;*/
+/*  margin: 10px 0;*/
+/*}*/
 
 
- */
+
+/*!* Sidebar Styles *!*/
+/*.sidebar {*/
+/*  position: fixed;*/
+/*  top: 0;*/
+/*  left: 0;*/
+/*  width: 250px;*/
+/*  height: 100%;*/
+/*  background-color: #343a40; !* Dark background for sidebar *!*/
+/*  color: white;*/
+/*  padding: 20px;*/
+/*  z-index: 100;*/
+/*  transition: transform 0.3s ease-in-out;*/
+/*  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);*/
+/*}*/
+
+/*.sidebar h4 {*/
+/*  color: white;*/
+/*}*/
+
+/*.sidebar label {*/
+/*  display: block;*/
+/*  margin-bottom: 15px;*/
+/*  color: white;*/
+/*}*/
+
+/*button#doneBtn {*/
+/*  background-color: #007bff;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 10px 15px;*/
+/*  cursor: pointer;*/
+/*  font-size: 14px;*/
+/*  border-radius: 4px;*/
+/*  transition: background-color 0.3s ease;*/
+/*}*/
+
+/*button#doneBtn:hover {*/
+/*  background-color: #0056b3;*/
+/*}*/
+
+/*!* Widget Menu *!*/
+/*.widget-menu {*/
+/*  position: absolute;*/
+/*  top: 10px;*/
+/*  right: 10px;*/
+/*  font-size: 18px;*/
+/*  color: #007bff;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget-options {*/
+/*  display: none;*/
+/*  background-color: white;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  position: absolute;*/
+/*  top: 30px;*/
+/*  right: 0;*/
+/*  padding: 10px;*/
+/*  border-radius: 4px;*/
+/*  z-index: 100;*/
+/*}*/
+
+/*.widget-options.show {*/
+/*  display: block;*/
+/*}*/
+
+/*.widget-option {*/
+/*  padding: 10px;*/
+/*  cursor: pointer;*/
+/*  transition: background-color 0.2s ease;*/
+/*}*/
+
+/*.widget-option:hover {*/
+/*  background-color: #f1f1f1;*/
+/*}*/
+
+/*!* Hidden Class for Sidebar *!*/
+/*.hidden {*/
+/*  display: none;*/
+/*}*/
+
+/*!* Media Queries for Smaller Screens *!*/
+/*@media (max-width: 768px) {*/
+/*  .dashboard {*/
+/*    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));*/
+/*  }*/
+
+/*  .widget {*/
+/*    width: 100%;*/
+/*  }*/
+
+/*  .sidebar {*/
+/*    width: 220px;*/
+/*  }*/
+/*}*/
 
 
 
 
-
-
-
-
- body {
-  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+body {
+  font-family: 'Roboto', Arial, sans-serif; /* Modern, clean font */
   margin: 0;
   padding: 20px;
+  background-color: #f5f5f5;  /* Subtle background color */
 }
 
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background-color: #f1f1f1;
-  padding: 20px;
-  text-align: center;
-  margin-top: -20px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  position: relative;
-  z-index: 10;
+h1, h3 {
+  font-family: 'Montserrat', sans-serif;
+  color: #333;
 }
 
 h1 {
-  color: #333;
-  font-size: 24px;
-  margin: 0;
+  font-size: 26px;
 }
 
+/* Header Styles */
+header {
+  background-color: #fff; /* Keep the background white */
+  color: #333;  /* Darker text for contrast */
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); /* Adds a soft shadow for elevation */
+  border-radius: 8px; /* Slight rounding of the corners */
+  position: relative;
+  z-index: 10;
+  max-width: 1200px;
+  margin: 0 auto; /* Centering the header */
+}
+
+button#createProjectBtn {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 5px;
+  transition: background-color 0.3s ease;
+}
+
+button#createProjectBtn:hover {
+  background-color: #218838;
+}
+
+/* Back to Dashboard Button Styles */
+.back-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background-color: transparent; /* No background */
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 18px;  /* Increase font size */  z-index: 15;  /* Ensure the button is above other content */
+}
+
+.back-btn img {
+  width: 40px;/* Adjust the size of the back icon */
+  height: auto;
+}
+
+.back-btn span {
+  margin-left: 5px;
+  font-size: 16px;
+  color: #333;
+}
+
+/* Dashboard Grid Layout */
 .dashboard {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   grid-gap: 20px;
   max-width: 900px;
-  margin: 0 auto;
+  margin: 20px auto;  /* Add margin-top to create space between header and tiles */
   justify-items: center;
 }
 
+/* Widget (Project Tile) Styles */
 .widget {
-  position: relative;
-  background-color: #fff;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   padding: 20px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  width: 100%;
+  max-width: 300px;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.3s ease;
-  width: 400px;
-  justify-self: start;
-  margin-left: 20px;
 }
 
 .widget:hover {
   transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .widget img {
   width: 100%;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 4px;
-  margin-bottom: 10px;
+  height: auto;
+  border-radius: 6px;
+  margin-bottom: 15px;
 }
 
 .widget h3 {
   font-size: 18px;
-  margin-bottom: 5px;
+  margin: 10px 0;
 }
 
-.widget p {
+/* Sidebar Styles */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 250px;
+  height: 100%;
+  background-color: #343a40; /* Dark background for sidebar */
+  color: white;
+  padding: 20px;
+  z-index: 100;
+  transition: transform 0.3s ease-in-out;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar h4 {
+  color: white;
+}
+
+.sidebar label {
+  display: block;
+  margin-bottom: 15px;
+  color: white;
+}
+
+button#doneBtn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
   font-size: 14px;
-  color: #666;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
 }
 
-.filters {
-  margin-bottom: 20px;
+button#doneBtn:hover {
+  background-color: #0056b3;
 }
 
-.filters label {
-  margin-right: 10px;
-}
-
-.filters select {
-  padding: 5px;
-  font-size: 16px;
-}
-
+/* Widget Menu */
 .widget-menu {
   position: absolute;
   top: 10px;
   right: 10px;
+  font-size: 18px;
+  color: #007bff;
   cursor: pointer;
-  font-size: 20px;
-  color: #333;
 }
 
 .widget-options {
   display: none;
+  background-color: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   position: absolute;
   top: 30px;
   right: 0;
-  background-color: #fff;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   padding: 10px;
-  z-index: 20;
+  border-radius: 4px;
+  z-index: 100;
 }
 
 .widget-options.show {
@@ -332,12 +509,31 @@ h1 {
 }
 
 .widget-option {
-  cursor: pointer;
   padding: 10px;
-  border-radius: 4px;
-  margin-bottom: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .widget-option:hover {
   background-color: #f1f1f1;
+}
+
+/* Hidden Class for Sidebar */
+.hidden {
+  display: none;
+}
+
+/* Media Queries for Smaller Screens */
+@media (max-width: 768px) {
+  .dashboard {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+
+  .widget {
+    width: 100%;
+  }
+
+  .sidebar {
+    width: 220px;
+  }
 }

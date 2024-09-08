@@ -1,44 +1,21 @@
 
-<!-- <!DOCTYPE html>-->
-<!-- <html lang="en">-->
-<!-- <head>-->
-<!--     <meta charset="UTF-8">-->
-<!--     <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-<!--     <title>CSV Graph Plotter</title>-->
-<!--     <link rel="stylesheet" href="styles.css">-->
-<!-- </head>-->
-<!-- <body>-->
-<!--     <div class="container">-->
-<!--         <h1>CSV Graph Plotter</h1>-->
-<!--         <div class="graph-container">-->
-<!--             <canvas id="xChart"></canvas>-->
-<!--             <canvas id="yChart"></canvas>-->
-<!--             <canvas id="zChart"></canvas>-->
-<!--         </div>-->
-<!--     </div>-->
-<!-- -->
-<!--     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
-<!--     <script src="script.js"></script>-->
-<!-- </body>-->
-<!-- </html>-->
-
-
 
 <!--<!DOCTYPE html>-->
 <!--<html lang="en">-->
 <!--<head>-->
 <!--    <meta charset="UTF-8">-->
 <!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-<!--    <title>CSV Graph Plotter</title>-->
+<!--    <title>Accelerometer</title>-->
 <!--    <link rel="stylesheet" href="styles.css">-->
+<!--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
 <!--</head>-->
 <!--<body>-->
 <!--<div class="container">-->
-<!--    <h1>CSV Graph Plotter</h1>-->
-<!--    <div id="chartContainer" class="chart-container"></div>-->
+<!--    <h1>Accelerometer</h1>-->
+<!--    <div id="chartContainer" class="chart-container">-->
+<!--        &lt;!&ndash; Charts will be dynamically inserted here &ndash;&gt;-->
+<!--    </div>-->
 <!--</div>-->
-
-<!--<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
 <!--<script src="script.js"></script>-->
 <!--</body>-->
 <!--</html>-->
@@ -52,43 +29,18 @@
     <title>Accelerometer</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
 </head>
 <body>
 <div class="container">
-    <h1>Accelerometer</h1>
+    <h1>Accelerometer Data</h1>
     <div id="chartContainer" class="chart-container">
         <!-- Charts will be dynamically inserted here -->
     </div>
 </div>
-<script src="script.js"></script>
+<script>
+    // Call plotSensorData with Accelerometer CSV and chart types (X, Y, Z)
+    plotSensorData('acc_data.csv', ['X', 'Y', 'Z']);
+</script>
 </body>
 </html>
-
-<!--<!DOCTYPE html>-->
-<!--<html lang="en">-->
-<!--<head>-->
-<!--    <meta charset="UTF-8">-->
-<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-<!--    <title>CSV Graph Plotter</title>-->
-<!--    <link rel="stylesheet" href="styles.css">-->
-<!--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
-<!--</head>-->
-<!--<body>-->
-<!--<div class="container">-->
-<!--    <h1>CSV Graph Plotter</h1>-->
-<!--    <div id="chartContainer" class="chart-container">-->
-<!--        &lt;!&ndash; Charts will be dynamically inserted here &ndash;&gt;-->
-<!--    </div>-->
-<!--</div>-->
-<!--&lt;!&ndash; Import the AccelerometerSensor module &ndash;&gt;-->
-<!--<script type="module">-->
-<!--    import AccelerometerSensor from './script.js';-->
-
-<!--    // Create a new AccelerometerSensor instance-->
-<!--    const sensor = new AccelerometerSensor('acc_data.csv');-->
-<!--</script>-->
-<!--</body>-->
-<!--</html>-->
-
-
-

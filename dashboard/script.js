@@ -1,75 +1,469 @@
-// // script.js
+//original
 // class Widget {
-//     constructor(id, data, redirectPath = '') {
-//       this.id = id;
-//       this.data = data;
-//       this.redirectPath = redirectPath;
+//   constructor(id, data, redirectPath = '') {
+//     this.id = id;
+//     this.data = data;
+//     this.redirectPath = redirectPath;
+//   }
+//
+//   render() {
+//     const widgetElement = document.getElementById(this.id);
+//     const imageHtml = this.data.image ? `<img src="${this.data.image}" alt="${this.data.title}">` : '';
+//     widgetElement.innerHTML = `${imageHtml}<h3>${this.data.title}</h3>`;
+//
+//     if (this.redirectPath) {
+//       widgetElement.style.cursor = 'pointer';
+//       widgetElement.addEventListener('click', () => {
+//         console.log(`Redirecting to ${this.redirectPath}`);
+//         window.location.href = this.redirectPath;
+//       });
 //     }
-  
-//     render() {
-//         const widgetElement = document.getElementById(this.id);
-//         const imageHtml = this.data.image ? `<img src="${this.data.image}" alt="${this.data.title}">` : '';
-//         widgetElement.innerHTML = `${imageHtml}<h3>${this.data.title}</h3><p>${this.data.content}</p>`;
-//         if (this.redirectPath) {
-//           widgetElement.style.cursor = 'pointer';
-//           widgetElement.addEventListener('click', () => {
-//             console.log(`Redirecting to ${this.redirectPath}`);
-//             window.location.href = this.redirectPath;
-//           });
-//         }
-//       }
-      
+//   }
 // }
-
+//
 // const widgetData = [
-//     { id: 'widget1', data: { title: 'Heart Rate', content: ' ', image: 'first.png' }, redirectPath: 'file:///home/urvi/Desktop/Web_Project/Project/GSR_HR/index.html' },
-//     { id: 'widget2', data: { title: 'Accelerometer', content: ' ', image: 'second.png' }, redirectPath: 'file:///home/urvi/Desktop/Web_Project/Project/acc/index.html' },
-//   ];
-  
-
+//   {
+//     id: 'project1',
+//     data: {
+//       title: 'Project 1',
+//       image: 'first.png'
+//     },
+//     redirectPath: 'project1.html'
+//   },
+//   // Add more project data as needed
+// ];
+//
 // widgetData.forEach(({ id, data, redirectPath }) => {
 //   const widget = new Widget(id, data, redirectPath);
 //   widget.render();
 // });
+//
+//
+// Ensure that the script runs after the DOM is fully loaded
 
 
-//draft 1
-// script.js
-class Widget {
-  constructor(id, data, redirectPath = '') {
-    this.id = id;
-    this.data = data;
-    this.redirectPath = redirectPath;
+
+//
+//
+// document.addEventListener('DOMContentLoaded', () => {
+//
+//   let projectCount = 0;  // Initialize project count to track project numbers
+//
+//   const createProjectBtn = document.getElementById('createProjectBtn');
+//   const pageTitle = document.getElementById('pageTitle');  // Reference to the title element
+//
+//   // Hide sidebar initially with the hidden class
+//   document.getElementById('sidebar').classList.add('hidden');
+//
+//   // Handle showing the sidebar when the "Create New Project" button is clicked
+//   createProjectBtn.addEventListener('click', function () {
+//     document.getElementById('sidebar').classList.remove('hidden');  // Show the sidebar
+//     createProjectBtn.classList.add('hidden');  // Hide the create project button
+//   });
+//
+//   // Handle Done button to hide the sidebar, show the create project button, and create a new project
+//   document.getElementById('doneBtn').addEventListener('click', function () {
+//     const selectedSensors = [];
+//     if (document.getElementById('heartRate').checked) selectedSensors.push('Heart Rate');
+//     if (document.getElementById('accelerometer').checked) selectedSensors.push('Accelerometer');
+//
+//     if (selectedSensors.length > 0) {
+//       projectCount++;  // Increment project count each time a new project is created
+//       createProjectTile(selectedSensors, projectCount);  // Pass project count to createProjectTile function
+//     }
+//
+//     // Hide sidebar and show the create project button again (only on the dashboard)
+//     document.getElementById('sidebar').classList.add('hidden');
+//     createProjectBtn.classList.remove('hidden');
+//   });
+//
+//   // Function to create new project tiles dynamically
+//   function createProjectTile(sensors, projectNumber) {
+//     const dashboard = document.getElementById('dashboard');
+//
+//     // Create a new project div
+//     const projectDiv = document.createElement('div');
+//     projectDiv.classList.add('widget');
+//
+//     // Set project details (using dynamic project number)
+//     projectDiv.innerHTML = `
+//       <img src="second.png" alt="Project ${projectNumber}">
+//       <h3>Project ${projectNumber}</h3>  <!-- Display project number -->
+//     `;
+//
+//     // Add click event to the project to display the sensor tiles
+//     projectDiv.addEventListener('click', function () {
+//       displaySensorTiles(sensors, projectNumber);  // Pass the project number to displaySensorTiles function
+//     });
+//
+//     // Append the new project tile to the dashboard
+//     dashboard.appendChild(projectDiv);
+//   }
+//
+//   // Function to display sensor tiles when a project is clicked
+//   function displaySensorTiles(sensors, projectNumber) {
+//     const dashboard = document.getElementById('dashboard');
+//     dashboard.innerHTML = '';  // Clear the current dashboard to display the sensor tiles
+//
+//     // Update the page title to reflect the selected project
+//     pageTitle.textContent = `Project ${projectNumber}`;
+//
+//     sensors.forEach(sensor => {
+//       const sensorDiv = document.createElement('div');
+//       sensorDiv.classList.add('widget');
+//
+//       // Set the same image for both Heart Rate and Accelerometer
+//       const imageSrc = 'second.png'; // Path to the second.png image
+//
+//       sensorDiv.innerHTML = `
+//       <img src="${imageSrc}" alt="${sensor}">
+//       <h3>${sensor}</h3>
+//       <div class="widget-menu" data-widget-id="${sensor}">
+//         <i class="fas fa-ellipsis-v"></i>
+//         <div class="widget-options hidden"> <!-- Options start hidden -->
+//           <div class="widget-option" data-option="realTime">Real Time</div>
+//           <div class="widget-option" data-option="offline">Offline</div>
+//         </div>
+//       </div>
+//     `;
+//
+//       // Append sensor div to the dashboard
+//       dashboard.appendChild(sensorDiv);
+//
+//       // Attach event listener for the 3-dot icon to show/hide options
+//       const widgetMenu = sensorDiv.querySelector('.widget-menu');  // Select the whole menu div
+//       widgetMenu.addEventListener('click', function (event) {
+//         event.stopPropagation();  // Prevent the click from bubbling up to the sensor div
+//         const widgetOptions = this.querySelector('.widget-options');
+//         widgetOptions.classList.toggle('show');  // Toggle the 'show' class instead of 'hidden'
+//       });
+//
+//       // Attach functionality to each sensor (real-time and offline)
+//       attachSensorHandlers(sensorDiv, sensor);
+//     });
+//   }
+//
+//   // Attach real-time and offline functionality to sensor widgets
+//   function attachSensorHandlers(sensorDiv, sensor) {
+//     const realTimeOption = sensorDiv.querySelector('[data-option="realTime"]');
+//     const offlineOption = sensorDiv.querySelector('[data-option="offline"]');
+//
+//     // Real-time redirection (open in a new tab)
+//     realTimeOption.addEventListener('click', function () {
+//       if (sensor === 'Accelerometer') {
+//         window.open('http://192.168.193.20/', '_blank');  // Open in a new tab
+//       } else if (sensor === 'Heart Rate') {
+//         window.open('http://192.168.193.21/', '_blank');  // Open in a new tab
+//       }
+//     });
+//
+//     // Offline graph plotting (open in a new tab)
+//     offlineOption.addEventListener('click', function () {
+//       if (sensor === 'Accelerometer') {
+//         window.open('../acc/index.html', '_blank');  // Open accelerometer graph page
+//       } else if (sensor === 'Heart Rate') {
+//         window.open('../GSR_HR/index.html', '_blank');  // Open heart rate graph page
+//       }
+//     });
+//   }
+// });
+
+
+
+// document.addEventListener('DOMContentLoaded', () => {
+//
+//   let projectCount = 0;  // Initialize project count to track project numbers
+//
+//   const createProjectBtn = document.getElementById('createProjectBtn');
+//   const pageTitle = document.getElementById('pageTitle');  // Reference to the title element
+//
+//   // Hide sidebar initially with the hidden class
+//   document.getElementById('sidebar').classList.add('hidden');
+//
+//   // Handle showing the sidebar when the "Create New Project" button is clicked
+//   createProjectBtn.addEventListener('click', function () {
+//     document.getElementById('sidebar').classList.remove('hidden');  // Show the sidebar
+//     createProjectBtn.classList.add('hidden');  // Hide the create project button
+//   });
+//
+//   // Handle Done button to hide the sidebar, show the create project button, and create a new project
+//   document.getElementById('doneBtn').addEventListener('click', function () {
+//     const selectedSensors = [];
+//     if (document.getElementById('heartRate').checked) selectedSensors.push('Heart Rate');
+//     if (document.getElementById('accelerometer').checked) selectedSensors.push('Accelerometer');
+//
+//     if (selectedSensors.length > 0) {
+//       projectCount++;  // Increment project count each time a new project is created
+//       createProjectTile(selectedSensors, projectCount);  // Pass project count to createProjectTile function
+//     }
+//
+//     // Hide sidebar and show the create project button again (only on the dashboard)
+//     document.getElementById('sidebar').classList.add('hidden');
+//     createProjectBtn.classList.remove('hidden');
+//   });
+//
+//   // Function to create new project tiles dynamically
+//   function createProjectTile(sensors, projectNumber) {
+//     const dashboard = document.getElementById('dashboard');
+//
+//     // Create a new project div
+//     const projectDiv = document.createElement('div');
+//     projectDiv.classList.add('widget');
+//
+//     // Set project details (using dynamic project number)
+//     projectDiv.innerHTML = `
+//       <img src="second.png" alt="Project ${projectNumber}">
+//       <h3>Project ${projectNumber}</h3>  <!-- Display project number -->
+//     `;
+//
+//     // Add click event to the project to display the sensor tiles
+//     projectDiv.addEventListener('click', function () {
+//       displaySensorTiles(sensors, projectNumber);  // Pass the project number to displaySensorTiles function
+//     });
+//
+//     // Append the new project tile to the dashboard
+//     dashboard.appendChild(projectDiv);
+//   }
+//
+//   // Function to display sensor tiles when a project is clicked
+//   function displaySensorTiles(sensors, projectNumber) {
+//     const dashboard = document.getElementById('dashboard');
+//     dashboard.innerHTML = '';  // Clear the current dashboard to display the sensor tiles
+//
+//     // Update the page title to reflect the selected project
+//     pageTitle.textContent = `Project ${projectNumber}`;
+//
+//     // Hide the create project button when viewing a project
+//     createProjectBtn.classList.add('hidden');
+//
+//     // Create a "Back" button to return to the dashboard
+//     const backButton = document.createElement('button');
+//     backButton.textContent = 'Back to Dashboard';
+//     backButton.classList.add('back-btn');
+//     backButton.addEventListener('click', function () {
+//       showDashboard();  // Return to the dashboard
+//     });
+//     dashboard.appendChild(backButton);
+//
+//     sensors.forEach(sensor => {
+//       const sensorDiv = document.createElement('div');
+//       sensorDiv.classList.add('widget');
+//
+//       // Set the same image for both Heart Rate and Accelerometer
+//       const imageSrc = 'second.png'; // Path to the second.png image
+//
+//       sensorDiv.innerHTML = `
+//       <img src="${imageSrc}" alt="${sensor}">
+//       <h3>${sensor}</h3>
+//       <div class="widget-menu" data-widget-id="${sensor}">
+//         <i class="fas fa-ellipsis-v"></i>
+//         <div class="widget-options hidden"> <!-- Options start hidden -->
+//           <div class="widget-option" data-option="realTime">Real Time</div>
+//           <div class="widget-option" data-option="offline">Offline</div>
+//         </div>
+//       </div>
+//     `;
+//
+//       // Append sensor div to the dashboard
+//       dashboard.appendChild(sensorDiv);
+//
+//       // Attach event listener for the 3-dot icon to show/hide options
+//       const widgetMenu = sensorDiv.querySelector('.widget-menu');  // Select the whole menu div
+//       widgetMenu.addEventListener('click', function (event) {
+//         event.stopPropagation();  // Prevent the click from bubbling up to the sensor div
+//         const widgetOptions = this.querySelector('.widget-options');
+//         widgetOptions.classList.toggle('show');  // Toggle the 'show' class instead of 'hidden'
+//       });
+//
+//       // Attach functionality to each sensor (real-time and offline)
+//       attachSensorHandlers(sensorDiv, sensor);
+//     });
+//   }
+//
+//   // Function to return to the dashboard view
+//   function showDashboard() {
+//     pageTitle.textContent = "Hi, I'm IMHI SenseLab";  // Reset the page title to default
+//     createProjectBtn.classList.remove('hidden');  // Show the create project button again
+//     document.getElementById('dashboard').innerHTML = '';  // Clear current content
+//
+//     // Load previously created projects
+//     for (let i = 1; i <= projectCount; i++) {
+//       createProjectTile(['Accelerometer'], i);  // Example with dummy data for sensors
+//     }
+//   }
+//
+//   // Attach real-time and offline functionality to sensor widgets
+//   function attachSensorHandlers(sensorDiv, sensor) {
+//     const realTimeOption = sensorDiv.querySelector('[data-option="realTime"]');
+//     const offlineOption = sensorDiv.querySelector('[data-option="offline"]');
+//
+//     // Real-time redirection (open in a new tab)
+//     realTimeOption.addEventListener('click', function () {
+//       if (sensor === 'Accelerometer') {
+//         window.open('http://192.168.193.20/', '_blank');  // Open in a new tab
+//       } else if (sensor === 'Heart Rate') {
+//         window.open('http://192.168.193.21/', '_blank');  // Open in a new tab
+//       }
+//     });
+//
+//     // Offline graph plotting (open in a new tab)
+//     offlineOption.addEventListener('click', function () {
+//       if (sensor === 'Accelerometer') {
+//         window.open('../acc/index.html', '_blank');  // Open accelerometer graph page
+//       } else if (sensor === 'Heart Rate') {
+//         window.open('../GSR_HR/index.html', '_blank');  // Open heart rate graph page
+//       }
+//     });
+//   }
+//
+// });
+
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  let projectCount = 0;  // Initialize project count to track project numbers
+
+  const createProjectBtn = document.getElementById('createProjectBtn');
+  const pageTitle = document.querySelector('header h1');  // Reference to the title element
+
+  // Hide sidebar initially with the hidden class
+  document.getElementById('sidebar').classList.add('hidden');
+
+  // Handle showing the sidebar when the "Create New Project" button is clicked
+  createProjectBtn.addEventListener('click', function () {
+    document.getElementById('sidebar').classList.remove('hidden');  // Show the sidebar
+    createProjectBtn.classList.add('hidden');  // Hide the create project button
+  });
+
+  // Handle Done button to hide the sidebar, show the create project button, and create a new project
+  document.getElementById('doneBtn').addEventListener('click', function () {
+    const selectedSensors = [];
+    if (document.getElementById('heartRate').checked) selectedSensors.push('Heart Rate');
+    if (document.getElementById('accelerometer').checked) selectedSensors.push('Accelerometer');
+
+    if (selectedSensors.length > 0) {
+      projectCount++;  // Increment project count each time a new project is created
+      createProjectTile(selectedSensors, projectCount);  // Pass project count to createProjectTile function
+    }
+
+    // Hide sidebar and show the create project button again (only on the dashboard)
+    document.getElementById('sidebar').classList.add('hidden');
+    createProjectBtn.classList.remove('hidden');
+  });
+
+  // Function to create new project tiles dynamically
+  function createProjectTile(sensors, projectNumber) {
+    const dashboard = document.getElementById('dashboard');
+
+    // Create a new project div
+    const projectDiv = document.createElement('div');
+    projectDiv.classList.add('widget');
+
+    // Set project details (using dynamic project number)
+    projectDiv.innerHTML = `
+      <img src="second.png" alt="Project ${projectNumber}">
+      <h3>Project ${projectNumber}</h3>  <!-- Display project number -->
+    `;
+
+    // Add click event to the project to display the sensor tiles
+    projectDiv.addEventListener('click', function () {
+      displaySensorTiles(sensors, projectNumber);  // Pass the project number to displaySensorTiles function
+    });
+
+    // Append the new project tile to the dashboard
+    dashboard.appendChild(projectDiv);
   }
 
-  render() {
-    const widgetElement = document.getElementById(this.id);
-    const imageHtml = this.data.image ? `<img src="${this.data.image}" alt="${this.data.title}">` : '';
-    widgetElement.innerHTML = `${imageHtml}<h3>${this.data.title}</h3>`;
+  // Function to display sensor tiles when a project is clicked
+  function displaySensorTiles(sensors, projectNumber) {
+    const dashboard = document.getElementById('dashboard');
+    dashboard.innerHTML = '';  // Clear the current dashboard to display the sensor tiles
 
-    if (this.redirectPath) {
-      widgetElement.style.cursor = 'pointer';
-      widgetElement.addEventListener('click', () => {
-        console.log(`Redirecting to ${this.redirectPath}`);
-        window.location.href = this.redirectPath;
+    // Update the page title to reflect the selected project
+    pageTitle.textContent = `Project ${projectNumber}`;
+
+    // Hide the create project button when viewing a project
+    createProjectBtn.classList.add('hidden');
+
+    // Create a "Back" button with arrow icon to return to the dashboard
+    const backButton = document.createElement('button');
+    // backButton.innerHTML = `<img src="path-to-arrow-icon.png" alt="Back" class="back-icon"> Back to Dashboard`;  // Add the arrow icon here
+    backButton.innerHTML = '<i class="fas fa-arrow-left"></i> Back to Dashboard'; // Font Awesome icon
+    backButton.classList.add('back-btn');
+    backButton.addEventListener('click', function () {
+      showDashboard();  // Return to the dashboard
+    });
+    dashboard.appendChild(backButton);
+
+    sensors.forEach(sensor => {
+      const sensorDiv = document.createElement('div');
+      sensorDiv.classList.add('widget');
+
+      // Set the same image for both Heart Rate and Accelerometer
+      const imageSrc = 'second.png'; // Path to the second.png image
+
+      sensorDiv.innerHTML = `
+      <img src="${imageSrc}" alt="${sensor}">
+      <h3>${sensor}</h3>
+      <div class="widget-menu" data-widget-id="${sensor}">
+        <i class="fas fa-ellipsis-v"></i>
+        <div class="widget-options hidden"> <!-- Options start hidden -->
+          <div class="widget-option" data-option="realTime">Real Time</div>
+          <div class="widget-option" data-option="offline">Offline</div>
+        </div>
+      </div>
+    `;
+
+      // Append sensor div to the dashboard
+      dashboard.appendChild(sensorDiv);
+
+      // Attach event listener for the 3-dot icon to show/hide options
+      const widgetMenu = sensorDiv.querySelector('.widget-menu');  // Select the whole menu div
+      widgetMenu.addEventListener('click', function (event) {
+        event.stopPropagation();  // Prevent the click from bubbling up to the sensor div
+        const widgetOptions = this.querySelector('.widget-options');
+        widgetOptions.classList.toggle('show');  // Toggle the 'show' class instead of 'hidden'
       });
+
+      // Attach functionality to each sensor (real-time and offline)
+      attachSensorHandlers(sensorDiv, sensor);
+    });
+  }
+
+  // Function to return to the dashboard view
+  function showDashboard() {
+    pageTitle.textContent = "Hi, I'm IMHI SenseLab";  // Reset the page title to default
+    createProjectBtn.classList.remove('hidden');  // Show the create project button again
+    document.getElementById('dashboard').innerHTML = '';  // Clear current content
+
+    // Load previously created projects
+    for (let i = 1; i <= projectCount; i++) {
+      createProjectTile(['Accelerometer'], i);  // Example with dummy data for sensors
     }
   }
-}
 
-const widgetData = [
-  {
-    id: 'project1',
-    data: {
-      title: 'Project 1',
-      image: 'first.png'
-    },
-    redirectPath: 'project1.html'
-  },
-  // Add more project data as needed
-];
+  // Attach real-time and offline functionality to sensor widgets
+  function attachSensorHandlers(sensorDiv, sensor) {
+    const realTimeOption = sensorDiv.querySelector('[data-option="realTime"]');
+    const offlineOption = sensorDiv.querySelector('[data-option="offline"]');
 
-widgetData.forEach(({ id, data, redirectPath }) => {
-  const widget = new Widget(id, data, redirectPath);
-  widget.render();
+    // Real-time redirection (open in a new tab)
+    realTimeOption.addEventListener('click', function () {
+      if (sensor === 'Accelerometer') {
+        window.open('http://192.168.193.20/', '_blank');  // Open in a new tab
+      } else if (sensor === 'Heart Rate') {
+        window.open('http://192.168.193.21/', '_blank');  // Open in a new tab
+      }
+    });
+
+    // Offline graph plotting (open in a new tab)
+    offlineOption.addEventListener('click', function () {
+      if (sensor === 'Accelerometer') {
+        window.open('../acc/index.html', '_blank');  // Open accelerometer graph page
+      } else if (sensor === 'Heart Rate') {
+        window.open('../GSR_HR/index.html', '_blank');  // Open heart rate graph page
+      }
+    });
+  }
+
 });

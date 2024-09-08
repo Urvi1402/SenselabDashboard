@@ -1,25 +1,24 @@
 
-<!-- <!DOCTYPE html>-->
-<!-- <html lang="en">-->
-<!-- <head>-->
-<!--     <meta charset="UTF-8">-->
-<!--     <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-<!--     <title>Automatic CSV Data Plotter</title>-->
-<!--     <link rel="stylesheet" href="styles.css">-->
-<!-- </head>-->
-<!-- <body>-->
-<!-- <div class="container">-->
-<!--     <h1>Automatic CSV Data Plotter</h1>-->
-<!--     <div class="graph-container">-->
-<!--         <canvas id="hrGraph"></canvas>-->
-<!--         <canvas id="gsrGraph"></canvas>-->
-<!--     </div>-->
-<!-- </div>-->
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
+<!--    <title>Automatic CSV Data Plotter</title>-->
+<!--    <link rel="stylesheet" href="styles.css">-->
+<!--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
+<!--</head>-->
+<!--<body>-->
+<!--<div class="container">-->
+<!--    <h1>Automatic CSV Data Plotter</h1>-->
+<!--    <div id="chartContainer" class="chart-container">-->
+<!--        &lt;!&ndash; Charts will be dynamically inserted here &ndash;&gt;-->
+<!--    </div>-->
+<!--</div>-->
+<!--<script src="script.js"></script>-->
+<!--</body>-->
+<!--</html>-->
 <!-- -->
-<!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
-<!-- <script src="script.js"></script>-->
-<!-- </body>-->
-<!-- </html>-->
 
 
 <!DOCTYPE html>
@@ -27,18 +26,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Automatic CSV Data Plotter</title>
+    <title>Heart Rate</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
 </head>
 <body>
 <div class="container">
-    <h1>Automatic CSV Data Plotter</h1>
+    <h1>Heart Rate Data</h1>
     <div id="chartContainer" class="chart-container">
         <!-- Charts will be dynamically inserted here -->
     </div>
 </div>
-<script src="script.js"></script>
+<script>
+    // Call plotSensorData with Heart Rate CSV and single chart type ('Heart Rate')
+    plotSensorData('../GSR_HR/data.csv', ['HeartRate']);
+</script>
 </body>
 </html>
- 
