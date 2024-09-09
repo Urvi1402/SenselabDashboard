@@ -222,6 +222,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+  // function createProjectTile(sensors, projectNumber) {
+  //   const dashboard = document.getElementById('dashboard');
+  //
+  //   // Create a new project div
+  //   const projectDiv = document.createElement('div');
+  //   projectDiv.classList.add('widget');
+  //
+  //   // Set the project ID as a data attribute on the projectDiv
+  //   projectDiv.setAttribute('data-project-id', projectNumber);  // Store project ID as a data attribute
+  //
+  //   // Set project details (using dynamic project number and name)
+  //   const projectTitle = projectNames[projectNumber] || `Project ${projectNumber}`;
+  //   projectDiv.innerHTML = `
+  //     <img src="second.png" alt="${projectTitle}">
+  //     <h3>${projectTitle}</h3>
+  //     <div class="widget-menu">
+  //       <i class="fas fa-ellipsis-v"></i>
+  //       <div class="widget-options hidden">
+  //         <div class="widget-option" data-option="view">View</div>
+  //         <div class="widget-option" data-option="rename">Rename</div>
+  //         <div class="widget-option" data-option="delete">Delete</div>
+  //       </div>
+  //     </div>
+  //   `;
+  //
+  //   // Add click event for the widget menu (3-dot menu)
+  //   const widgetMenu = projectDiv.querySelector('.widget-menu');
+  //   widgetMenu.addEventListener('click', function (event) {
+  //     event.stopPropagation();
+  //     const widgetOptions = this.querySelector('.widget-options');
+  //     widgetOptions.classList.toggle('show');
+  //   });
+  //
+  //   // Handle View option
+  //   projectDiv.querySelector('[data-option="view"]').addEventListener('click', function () {
+  //     displaySensorTiles(sensors, projectNumber);
+  //   });
+  //
+  //   // Handle Rename option
+  //   projectDiv.querySelector('[data-option="rename"]').addEventListener('click', function () {
+  //     renameProject(projectDiv, projectNumber);
+  //   });
+  //
+  //   // Handle Delete option with modal confirmation
+  //   projectDiv.querySelector('[data-option="delete"]').addEventListener('click', function () {
+  //     projectToDelete = projectDiv;  // Store reference to the project to delete
+  //     modal.style.display = 'block';  // Show the modal for delete confirmation
+  //   });
+  //
+  //   // Append the new project tile to the dashboard
+  //   dashboard.appendChild(projectDiv);
+  // }
+
+
   function createProjectTile(sensors, projectNumber) {
     const dashboard = document.getElementById('dashboard');
 
@@ -234,9 +288,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Set project details (using dynamic project number and name)
     const projectTitle = projectNames[projectNumber] || `Project ${projectNumber}`;
+
+    // Join sensor names into a string to display under the project name
+    const sensorNames = sensors.join(', ');
+
     projectDiv.innerHTML = `
       <img src="second.png" alt="${projectTitle}">
       <h3>${projectTitle}</h3>
+      <p>Sensors: ${sensorNames}</p>  <!-- Display the sensor names -->
       <div class="widget-menu">
         <i class="fas fa-ellipsis-v"></i>
         <div class="widget-options hidden">
@@ -274,6 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Append the new project tile to the dashboard
     dashboard.appendChild(projectDiv);
   }
+
 
 
   // Function to rename a project
