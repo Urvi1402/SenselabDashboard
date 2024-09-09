@@ -332,6 +332,1406 @@
 
 
 
+/*body {*/
+/*  font-family: 'Roboto', Arial, sans-serif; !* Modern, clean font *!*/
+/*  margin: 0;*/
+/*  padding: 20px;*/
+/*  background-color: #f5f5f5;  !* Subtle background color *!*/
+
+/*}*/
+
+/*h1, h3 {*/
+/*  font-family: 'Montserrat', sans-serif;*/
+/*  color: #333;*/
+/*}*/
+
+/*h1 {*/
+/*  font-size: 26px;*/
+/*}*/
+
+/*!* Header Styles *!*/
+/*header {*/
+/*  background-color: #fff; !* Keep the background white *!*/
+/*  color: #333;  !* Darker text for contrast *!*/
+/*  padding: 20px;*/
+/*  text-align: center;*/
+/*  margin-bottom: 20px;*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); !* Adds a soft shadow for elevation *!*/
+/*  border-radius: 8px; !* Slight rounding of the corners *!*/
+/*  position: relative;*/
+/*  z-index: 10;*/
+/*  max-width: 1200px;*/
+/*  margin: 0 auto; !* Centering the header *!*/
+/*}*/
+
+/*button#createProjectBtn {*/
+/*  background-color: #28a745;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 12px 24px;*/
+/*  cursor: pointer;*/
+/*  font-size: 16px;*/
+/*  border-radius: 25px;*/
+/*  !*transition: background-color 0.3s ease;*!*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*}*/
+
+/*!*button#createProjectBtn:hover {*!*/
+/*!*  background-color: #218838;*!*/
+/*!*}*!*/
+
+/*button#createProjectBtn:hover {*/
+/*  transform: translateY(-2px);*/
+/*  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+
+
+/*!* Back to Dashboard Button Styles *!*/
+/*.back-btn {*/
+/*  position: absolute;*/
+/*  top: 20px;*/
+/*  left: 20px;*/
+/*  background-color: transparent; !* No background *!*/
+/*  border: none;*/
+/*  cursor: pointer;*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  font-size: 18px;  !* Increase font size *!  z-index: 15;  !* Ensure the button is above other content *!*/
+/*}*/
+
+/*.back-btn img {*/
+/*  width: 40px;!* Adjust the size of the back icon *!*/
+/*  height: auto;*/
+/*}*/
+
+/*.back-btn span {*/
+/*  margin-left: 5px;*/
+/*  font-size: 16px;*/
+/*  color: #333;*/
+/*}*/
+
+/*!* Dashboard Grid Layout *!*/
+/*.dashboard {*/
+/*  display: grid;*/
+/*  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));*/
+/*  grid-gap: 20px;*/
+/*  max-width: 900px;*/
+/*  margin: 20px auto;  !* Add margin-top to create space between header and tiles *!*/
+/*  justify-items: center;*/
+/*}*/
+
+/*!* Widget (Project Tile) Styles *!*/
+/*.widget {*/
+/*  background-color: white;*/
+/*  border-radius: 8px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  padding: 20px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*  width: 100%;*/
+/*  max-width: 300px;*/
+/*  text-align: center;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*!*.widget:hover {*!*/
+/*!*  transform: translateY(-5px);*!*/
+/*!*  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*!*/
+/*!*}*!*/
+
+/*.widget:hover {*/
+/*  transform: translateY(-5px) scale(1.05);*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+
+/*.widget img {*/
+/*  width: 100%;*/
+/*  height: auto;*/
+/*  border-radius: 6px;*/
+/*  margin-bottom: 15px;*/
+/*}*/
+
+/*.widget h3 {*/
+/*  font-size: 18px;*/
+/*  margin: 10px 0;*/
+/*}*/
+
+/*!* Sidebar Styles *!*/
+/*.sidebar {*/
+/*  position: fixed;*/
+/*  top: 0;*/
+/*  left: 0;*/
+/*  width: 250px;*/
+/*  height: 100%;*/
+/*  background-color: #343a40; !* Dark background for sidebar *!*/
+/*  color: white;*/
+/*  padding: 20px;*/
+/*  z-index: 100;*/
+/*  transition: transform 0.3s ease-in-out;*/
+/*  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);*/
+/*}*/
+
+/*.sidebar h4 {*/
+/*  color: white;*/
+/*}*/
+
+/*.sidebar label {*/
+/*  display: block;*/
+/*  margin-bottom: 15px;*/
+/*  color: white;*/
+/*}*/
+
+/*button#doneBtn {*/
+/*  background-color: #007bff;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 10px 15px;*/
+/*  cursor: pointer;*/
+/*  font-size: 14px;*/
+/*  border-radius: 4px;*/
+/*  transition: background-color 0.3s ease;*/
+/*}*/
+
+/*button#doneBtn:hover {*/
+/*  background-color: #0056b3;*/
+/*}*/
+
+/*!* Widget Menu *!*/
+/*.widget-menu {*/
+/*  position: absolute;*/
+/*  top: 10px;*/
+/*  right: 10px;*/
+/*  font-size: 18px;*/
+/*  color: #007bff;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget-options {*/
+/*  display: none;*/
+/*  background-color: white;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  position: absolute;*/
+/*  top: 30px;*/
+/*  right: 0;*/
+/*  padding: 10px;*/
+/*  border-radius: 4px;*/
+/*  z-index: 100;*/
+/*}*/
+
+/*.widget-options.show {*/
+/*  display: block;*/
+/*}*/
+
+/*.widget-option {*/
+/*  padding: 10px;*/
+/*  cursor: pointer;*/
+/*  transition: background-color 0.2s ease;*/
+/*}*/
+
+/*.widget-option:hover {*/
+/*  background-color: #f1f1f1;*/
+/*}*/
+
+/*!* Hidden Class for Sidebar *!*/
+/*.hidden {*/
+/*  display: none;*/
+/*}*/
+
+/*!* Media Queries for Smaller Screens *!*/
+/*@media (max-width: 768px) {*/
+/*  .dashboard {*/
+/*    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));*/
+/*  }*/
+
+/*  .widget {*/
+/*    width: 100%;*/
+/*  }*/
+
+/*  .sidebar {*/
+/*    width: 220px;*/
+/*  }*/
+/*}*/
+
+
+
+/*body {*/
+/*  font-family: 'Roboto', Arial, sans-serif; !* Modern, clean font *!*/
+/*  margin: 0;*/
+/*  padding: 20px;*/
+/*  background-color: #f5f5f5;  !* Subtle background color *!*/
+/*}*/
+
+/*h1, h3 {*/
+/*  font-family: 'Montserrat', sans-serif;*/
+/*  color: #333;*/
+/*}*/
+
+/*h1 {*/
+/*  font-size: 26px;*/
+/*}*/
+
+/*.header-content {*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  justify-content: center; !* This centers the content horizontally *!*/
+/*  gap: 20px; !* Add space between the logo and the text *!*/
+/*}*/
+
+/*!* Style for the logo *!*/
+/*.logo {*/
+/*  height: 60px; !* Adjust the height of the logo as per your needs *!*/
+/*  width: auto; !* Maintain the aspect ratio *!*/
+/*}*/
+/*!* Header Styles *!*/
+/*header {*/
+/*  background-color: #fff; !* Keep the background white *!*/
+/*  color: #333;  !* Darker text for contrast *!*/
+/*  padding: 20px;*/
+/*  text-align: center;*/
+/*  margin-bottom: 20px;*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); !* Adds a soft shadow for elevation *!*/
+/*  border-radius: 8px; !* Slight rounding of the corners *!*/
+/*  position: relative;*/
+/*  z-index: 10;*/
+/*  max-width: 1200px;*/
+/*  margin: 0 auto; !* Centering the header *!*/
+/*}*/
+
+/*button#createProjectBtn {*/
+/*  background-color: #28a745;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 12px 24px;*/
+/*  cursor: pointer;*/
+/*  font-size: 16px;*/
+/*  border-radius: 25px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*}*/
+
+/*button#createProjectBtn:hover {*/
+/*  transform: translateY(-2px);*/
+/*  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*!* The Modal (background) *!*/
+/*.modal {*/
+/*  display: none; !* Hidden by default *!*/
+/*  position: fixed; !* Stay in place *!*/
+/*  z-index: 200; !* Sits above other content *!*/
+/*  left: 0;*/
+/*  top: 0;*/
+/*  width: 100%; !* Full width *!*/
+/*  height: 100%; !* Full height *!*/
+/*  overflow: auto; !* Enable scroll if needed *!*/
+/*  background-color: rgba(0, 0, 0, 0.5); !* Black background with transparency *!*/
+/*  animation: fadeIn 0.5s ease; !* Smooth fade-in effect *!*/
+/*}*/
+
+/*!* Modal Content *!*/
+/*.modal-content {*/
+/*  background-color: white;*/
+/*  margin: 15% auto; !* 15% from the top and centered *!*/
+/*  padding: 20px;*/
+/*  border: 1px solid #888;*/
+/*  width: 80%; !* Could be more or less, depending on screen size *!*/
+/*  max-width: 500px; !* Limit the width of the modal *!*/
+/*  border-radius: 10px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*!* Modal Close Button *!*/
+/*.close {*/
+/*  color: #aaa;*/
+/*  float: right;*/
+/*  font-size: 28px;*/
+/*  font-weight: bold;*/
+/*}*/
+
+/*.close:hover,*/
+/*.close:focus {*/
+/*  color: black;*/
+/*  text-decoration: none;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*!* Fade-in animation *!*/
+/*@keyframes fadeIn {*/
+/*  from {*/
+/*    opacity: 0;*/
+/*  }*/
+/*  to {*/
+/*    opacity: 1;*/
+/*  }*/
+/*}*/
+
+/*!* Back to Dashboard Button Styles *!*/
+/*.back-btn {*/
+/*  position: absolute;*/
+/*  top: 20px;*/
+/*  left: 20px;*/
+/*  background-color: transparent; !* No background *!*/
+/*  border: none;*/
+/*  cursor: pointer;*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  font-size: 18px;  !* Increase font size *!*/
+/*  z-index: 15;  !* Ensure the button is above other content *!*/
+/*}*/
+
+/*.back-btn img {*/
+/*  width: 40px; !* Adjust the size of the back icon *!*/
+/*  height: auto;*/
+/*}*/
+
+/*.back-btn span {*/
+/*  margin-left: 5px;*/
+/*  font-size: 16px;*/
+/*  color: #333;*/
+/*}*/
+
+/*!* Dashboard Grid Layout *!*/
+/*.dashboard {*/
+/*  display: grid;*/
+/*  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));*/
+/*  grid-gap: 20px;*/
+/*  max-width: 900px;*/
+/*  margin: 20px auto;  !* Add margin-top to create space between header and tiles *!*/
+/*  justify-items: center;*/
+/*}*/
+
+/*!* Widget (Project Tile) Styles *!*/
+/*.widget {*/
+/*  background-color: white;*/
+/*  border-radius: 8px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  padding: 20px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*  width: 100%;*/
+/*  max-width: 300px;*/
+/*  text-align: center;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget:hover {*/
+/*  transform: translateY(-5px) scale(1.05);*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*.widget img {*/
+/*  width: 100%;*/
+/*  height: auto;*/
+/*  border-radius: 6px;*/
+/*  margin-bottom: 15px;*/
+/*}*/
+
+/*.widget h3 {*/
+/*  font-size: 18px;*/
+/*  margin: 10px 0;*/
+/*}*/
+
+/*!*!* Sidebar Styles *!*!*/
+/*.sidebar {*/
+/*  position: fixed;*/
+/*  top: 0;*/
+/*  left: 0;*/
+/*  width: 250px;*/
+/*  height: 100%;*/
+/*  background-color: #343a40; !* Dark background for sidebar *!*/
+/*  color: white;*/
+/*  padding: 20px;*/
+/*  z-index: 100;*/
+/*  transition: transform 0.3s ease-in-out;*/
+/*  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);*/
+/*}*/
+
+/*.sidebar h4 {*/
+/*  color: white;*/
+/*}*/
+
+/*.sidebar label {*/
+/*  display: block;*/
+/*  margin-bottom: 15px;*/
+/*  color: white;*/
+/*}*/
+
+/*button#doneBtn {*/
+/*  background-color: #007bff;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 10px 15px;*/
+/*  cursor: pointer;*/
+/*  font-size: 14px;*/
+/*  border-radius: 4px;*/
+/*  transition: background-color 0.3s ease;*/
+/*}*/
+
+/*button#doneBtn:hover {*/
+/*  background-color: #0056b3;*/
+/*}*/
+
+
+/* Updated Sidebar Styles */
+/*.sidebar {*/
+/*  position: fixed;*/
+/*  top: 0;*/
+/*  left: 0;*/
+/*  width: 250px;*/
+/*  height: 100%;*/
+/*  background-color: #f0f0f0; !* Light grey background color *!*/
+/*  color: #333; !* Darker text for better readability *!*/
+/*  padding: 20px;*/
+/*  z-index: 100;*/
+/*  transition: transform 0.3s ease-in-out;*/
+/*  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);*/
+/*}*/
+
+/*!* Dashboard and Sensors section headers *!*/
+/*.sidebar h4 {*/
+/*  color: #333; !* Darker text *!*/
+/*  font-weight: bold;*/
+/*  margin-bottom: 20px;*/
+/*}*/
+
+/*!* Sensors checkbox styling *!*/
+/*.sidebar label {*/
+/*  display: block;*/
+/*  margin-bottom: 15px;*/
+/*  color: #333; !* Adjust color for better contrast *!*/
+/*}*/
+
+/*!* Button styles *!*/
+/*button#doneBtn {*/
+/*  background-color: #007bff;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 10px 15px;*/
+/*  cursor: pointer;*/
+/*  font-size: 14px;*/
+/*  border-radius: 4px;*/
+/*  transition: background-color 0.3s ease;*/
+/*}*/
+
+/*button#doneBtn:hover {*/
+/*  background-color: #0056b3;*/
+/*}*/
+
+/*!* Additional custom styles for the sidebar *!*/
+/*.sidebar h4:first-child {*/
+/*  font-size: 24px;*/
+/*  margin-bottom: 25px;*/
+/*}*/
+
+/*.sidebar h4:nth-child(2) {*/
+/*  font-size: 18px;*/
+/*  margin-bottom: 15px;*/
+/*}*/
+
+
+/*!* Widget Menu *!*/
+/*.widget-menu {*/
+/*  position: absolute;*/
+/*  top: 10px;*/
+/*  right: 10px;*/
+/*  font-size: 18px;*/
+/*  color: #007bff;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget-options {*/
+/*  display: none;*/
+/*  background-color: white;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  position: absolute;*/
+/*  top: 30px;*/
+/*  right: 0;*/
+/*  padding: 10px;*/
+/*  border-radius: 4px;*/
+/*  z-index: 100;*/
+/*}*/
+
+/*.widget-options.show {*/
+/*  display: block;*/
+/*}*/
+
+/*.widget-option {*/
+/*  padding: 10px;*/
+/*  cursor: pointer;*/
+/*  transition: background-color 0.2s ease;*/
+/*}*/
+
+/*.widget-option:hover {*/
+/*  background-color: #f1f1f1;*/
+/*}*/
+
+/*!* Hidden Class for Sidebar *!*/
+/*.hidden {*/
+/*  display: none;*/
+/*}*/
+
+/*!* Media Queries for Smaller Screens *!*/
+/*@media (max-width: 768px) {*/
+/*  .dashboard {*/
+/*    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));*/
+/*  }*/
+
+/*  .widget {*/
+/*    width: 100%;*/
+/*  }*/
+
+/*  .sidebar {*/
+/*    width: 220px;*/
+/*  }*/
+/*}*/
+
+
+
+
+/*body {*/
+/*  font-family: 'Roboto', Arial, sans-serif; !* Modern, clean font *!*/
+/*  margin: 0;*/
+/*  padding: 20px;*/
+/*  background-color: #f5f5f5;  !* Subtle background color *!*/
+/*}*/
+
+/*h1, h3 {*/
+/*  font-family: 'Montserrat', sans-serif;*/
+/*  color: #333;*/
+/*}*/
+
+/*h1 {*/
+/*  font-size: 26px;*/
+/*}*/
+
+/*.header-content {*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  justify-content: center; !* This centers the content horizontally *!*/
+/*  gap: 20px; !* Add space between the logo and the text *!*/
+/*}*/
+
+/*!* Style for the logo *!*/
+/*.logo {*/
+/*  height: 60px; !* Adjust the height of the logo as per your needs *!*/
+/*  width: auto; !* Maintain the aspect ratio *!*/
+/*}*/
+
+/*!* Header Styles *!*/
+/*header {*/
+/*  background-color: #fff; !* Keep the background white *!*/
+/*  color: #333;  !* Darker text for contrast *!*/
+/*  padding: 20px;*/
+/*  text-align: center;*/
+/*  margin-bottom: 20px;*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); !* Adds a soft shadow for elevation *!*/
+/*  border-radius: 8px; !* Slight rounding of the corners *!*/
+/*  position: relative;*/
+/*  z-index: 10;*/
+/*  max-width: 1200px;*/
+/*  margin: 0 auto; !* Centering the header *!*/
+/*}*/
+
+/*!* Button Styles *!*/
+/*button#createProjectBtn {*/
+/*  background-color: #28a745;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 12px 24px;*/
+/*  cursor: pointer;*/
+/*  font-size: 16px;*/
+/*  border-radius: 25px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*}*/
+
+/*button#createProjectBtn:hover {*/
+/*  transform: translateY(-2px);*/
+/*  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*!* The Modal (background) *!*/
+/*.modal {*/
+/*  display: none; !* Hidden by default *!*/
+/*  position: fixed; !* Stay in place *!*/
+/*  z-index: 200; !* Sits above other content *!*/
+/*  left: 0;*/
+/*  top: 0;*/
+/*  width: 100%; !* Full width *!*/
+/*  height: 100%; !* Full height *!*/
+/*  overflow: auto; !* Enable scroll if needed *!*/
+/*  background-color: rgba(0, 0, 0, 0.5); !* Black background with transparency *!*/
+/*  animation: fadeIn 0.5s ease; !* Smooth fade-in effect *!*/
+/*}*/
+
+/*!* Modal Content *!*/
+/*.modal-content {*/
+/*  background-color: white;*/
+/*  margin: 15% auto; !* 15% from the top and centered *!*/
+/*  padding: 20px;*/
+/*  border: 1px solid #888;*/
+/*  width: 80%; !* Could be more or less, depending on screen size *!*/
+/*  max-width: 500px; !* Limit the width of the modal *!*/
+/*  border-radius: 10px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*!* Modal Close Button *!*/
+/*.close {*/
+/*  color: #aaa;*/
+/*  float: right;*/
+/*  font-size: 28px;*/
+/*  font-weight: bold;*/
+/*}*/
+
+/*.close:hover,*/
+/*.close:focus {*/
+/*  color: black;*/
+/*  text-decoration: none;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*!* Fade-in animation *!*/
+/*@keyframes fadeIn {*/
+/*  from {*/
+/*    opacity: 0;*/
+/*  }*/
+/*  to {*/
+/*    opacity: 1;*/
+/*  }*/
+/*}*/
+
+/*!* Back to Dashboard Button Styles *!*/
+/*.back-btn {*/
+/*  position: absolute;*/
+/*  top: 20px;*/
+/*  left: 20px;*/
+/*  background-color: transparent; !* No background *!*/
+/*  border: none;*/
+/*  cursor: pointer;*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  font-size: 18px;  !* Increase font size *!*/
+/*  z-index: 15;  !* Ensure the button is above other content *!*/
+/*}*/
+
+/*.back-btn img {*/
+/*  width: 40px; !* Adjust the size of the back icon *!*/
+/*  height: auto;*/
+/*}*/
+
+/*.back-btn span {*/
+/*  margin-left: 5px;*/
+/*  font-size: 16px;*/
+/*  color: #333;*/
+/*}*/
+
+/*!* Dashboard Grid Layout *!*/
+/*.dashboard {*/
+/*  display: grid;*/
+/*  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));*/
+/*  grid-gap: 20px;*/
+/*  max-width: 900px;*/
+/*  margin: 20px auto;  !* Add margin-top to create space between header and tiles *!*/
+/*  justify-items: center;*/
+/*}*/
+
+/*!* Widget (Project Tile) Styles *!*/
+/*.widget {*/
+/*  background-color: white;*/
+/*  border-radius: 8px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  padding: 20px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*  width: 100%;*/
+/*  max-width: 300px;*/
+/*  text-align: center;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget:hover {*/
+/*  transform: translateY(-5px) scale(1.05);*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*.widget img {*/
+/*  width: 100%;*/
+/*  height: auto;*/
+/*  border-radius: 6px;*/
+/*  margin-bottom: 15px;*/
+/*}*/
+
+/*.widget h3 {*/
+/*  font-size: 18px;*/
+/*  margin: 10px 0;*/
+/*}*/
+
+/*!* Sidebar Styles *!*/
+/*.sidebar {*/
+/*  position: fixed;*/
+/*  top: 0;*/
+/*  left: 0;*/
+/*  width: 250px;*/
+/*  height: 100%;*/
+/*  background-color: #f0f0f0; !* Light grey background color *!*/
+/*  color: #333; !* Darker text for better readability *!*/
+/*  padding: 20px;*/
+/*  z-index: 100;*/
+/*  transition: transform 0.3s ease-in-out;*/
+/*  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);*/
+/*}*/
+
+/*!* Dashboard and Sensors section headers *!*/
+/*.sidebar h4 {*/
+/*  color: #333; !* Darker text *!*/
+/*  font-weight: bold;*/
+/*  margin-bottom: 20px;*/
+/*  font-size: 20px;*/
+/*}*/
+
+/*!* Dropdown Styles *!*/
+/*.dropdown {*/
+/*  margin-bottom: 20px;*/
+/*}*/
+
+/*.dropdown-header {*/
+/*  cursor: pointer;*/
+/*  font-size: 18px;*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  justify-content: space-between;*/
+/*}*/
+
+/*.dropdown-content {*/
+/*  display: none;*/
+/*  margin-top: 10px;*/
+/*  padding: 10px 15px;  !* Added padding for more spacious look *!*/
+/*  background-color: #e9ecef; !* Light background for dropdown *!*/
+/*  border-radius: 4px;*/
+/*}*/
+
+/*.dropdown-header:after {*/
+/*  content: '▼';*/
+/*  font-size: 12px;*/
+/*  margin-left: 10px;*/
+/*}*/
+
+/*.dropdown.open .dropdown-content {*/
+/*  display: block;*/
+/*}*/
+
+/*.dropdown.open .dropdown-header:after {*/
+/*  content: '▲';*/
+/*}*/
+
+/*!* Sensors checkbox styling *!*/
+/*.sidebar label {*/
+/*  display: block;*/
+/*  margin-bottom: 15px;*/
+/*  color: #333; !* Adjust color for better contrast *!*/
+/*  padding-left: 10px;*/
+/*}*/
+
+/*!* Button styles *!*/
+/*button#doneBtn {*/
+/*  background-color: #007bff;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 10px 15px;*/
+/*  cursor: pointer;*/
+/*  font-size: 14px;*/
+/*  border-radius: 4px;*/
+/*  transition: background-color 0.3s ease;*/
+/*}*/
+
+/*button#doneBtn:hover {*/
+/*  background-color: #0056b3;*/
+/*}*/
+
+/*!* Widget Menu *!*/
+/*.widget-menu {*/
+/*  position: absolute;*/
+/*  top: 10px;*/
+/*  right: 10px;*/
+/*  font-size: 18px;*/
+/*  color: #007bff;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget-options {*/
+/*  display: none;*/
+/*  background-color: white;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  position: absolute;*/
+/*  top: 30px;*/
+/*  right: 0;*/
+/*  padding: 10px;*/
+/*  border-radius: 4px;*/
+/*  z-index: 100;*/
+/*}*/
+
+/*.widget-options.show {*/
+/*  display: block;*/
+/*}*/
+
+/*.widget-option {*/
+/*  padding: 10px;*/
+/*  cursor: pointer;*/
+/*  transition: background-color 0.2s ease;*/
+/*}*/
+
+/*.widget-option:hover {*/
+/*  background-color: #f1f1f1;*/
+/*}*/
+
+/*!* Hidden Class for Sidebar *!*/
+/*.hidden {*/
+/*  display: none;*/
+/*}*/
+
+/*!* Media Queries for Smaller Screens *!*/
+/*@media (max-width: 768px) {*/
+/*  .dashboard {*/
+/*    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));*/
+/*  }*/
+
+/*  .widget {*/
+/*    width: 100%;*/
+/*  }*/
+
+/*  .sidebar {*/
+/*    width: 220px;*/
+/*  }*/
+/*}*/
+
+
+
+
+
+/*body {*/
+/*  font-family: 'Roboto', Arial, sans-serif; !* Modern, clean font *!*/
+/*  margin: 0;*/
+/*  padding: 20px;*/
+/*  background-color: #f5f5f5;  !* Subtle background color *!*/
+/*}*/
+
+/*h1, h3 {*/
+/*  font-family: 'Montserrat', sans-serif;*/
+/*  color: #333;*/
+/*}*/
+
+/*h1 {*/
+/*  font-size: 26px;*/
+/*}*/
+
+/*.header-content {*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  justify-content: center; !* This centers the content horizontally *!*/
+/*  gap: 20px; !* Add space between the logo and the text *!*/
+/*}*/
+
+/*!* Style for the logo *!*/
+/*.logo {*/
+/*  height: 60px; !* Adjust the height of the logo as per your needs *!*/
+/*  width: auto; !* Maintain the aspect ratio *!*/
+/*}*/
+
+/*!* Header Styles *!*/
+/*header {*/
+/*  background-color: #fff; !* Keep the background white *!*/
+/*  color: #333;  !* Darker text for contrast *!*/
+/*  padding: 20px;*/
+/*  text-align: center;*/
+/*  margin-bottom: 20px;*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); !* Adds a soft shadow for elevation *!*/
+/*  border-radius: 8px; !* Slight rounding of the corners *!*/
+/*  position: relative;*/
+/*  z-index: 10;*/
+/*  max-width: 1200px;*/
+/*  margin: 0 auto; !* Centering the header *!*/
+/*}*/
+
+/*!* Button Styles *!*/
+/*button#createProjectBtn {*/
+/*  background-color: #28a745;*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 12px 24px;*/
+/*  cursor: pointer;*/
+/*  font-size: 16px;*/
+/*  border-radius: 25px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*}*/
+
+/*button#createProjectBtn:hover {*/
+/*  transform: translateY(-2px);*/
+/*  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*!* The Modal (background) *!*/
+/*.modal {*/
+/*  display: none; !* Hidden by default *!*/
+/*  position: fixed; !* Stay in place *!*/
+/*  z-index: 200; !* Sits above other content *!*/
+/*  left: 0;*/
+/*  top: 0;*/
+/*  width: 100%; !* Full width *!*/
+/*  height: 100%; !* Full height *!*/
+/*  overflow: auto; !* Enable scroll if needed *!*/
+/*  background-color: rgba(0, 0, 0, 0.5); !* Black background with transparency *!*/
+/*  animation: fadeIn 0.5s ease; !* Smooth fade-in effect *!*/
+/*}*/
+
+/*!* Modal Content *!*/
+/*.modal-content {*/
+/*  background-color: white;*/
+/*  margin: 15% auto; !* 15% from the top and centered *!*/
+/*  padding: 20px;*/
+/*  border: 1px solid #888;*/
+/*  width: 80%; !* Could be more or less, depending on screen size *!*/
+/*  max-width: 500px; !* Limit the width of the modal *!*/
+/*  border-radius: 10px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*!* Modal Close Button *!*/
+/*.close {*/
+/*  color: #aaa;*/
+/*  float: right;*/
+/*  font-size: 28px;*/
+/*  font-weight: bold;*/
+/*}*/
+
+/*.close:hover,*/
+/*.close:focus {*/
+/*  color: black;*/
+/*  text-decoration: none;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*!* Fade-in animation *!*/
+/*@keyframes fadeIn {*/
+/*  from {*/
+/*    opacity: 0;*/
+/*  }*/
+/*  to {*/
+/*    opacity: 1;*/
+/*  }*/
+/*}*/
+
+/*!* Back to Dashboard Button Styles *!*/
+/*.back-btn {*/
+/*  position: absolute;*/
+/*  top: 20px;*/
+/*  left: 20px;*/
+/*  background-color: transparent; !* No background *!*/
+/*  border: none;*/
+/*  cursor: pointer;*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  font-size: 18px;  !* Increase font size *!*/
+/*  z-index: 15;  !* Ensure the button is above other content *!*/
+/*}*/
+
+/*.back-btn img {*/
+/*  width: 40px; !* Adjust the size of the back icon *!*/
+/*  height: auto;*/
+/*}*/
+
+/*.back-btn span {*/
+/*  margin-left: 5px;*/
+/*  font-size: 16px;*/
+/*  color: #333;*/
+/*}*/
+
+/*!* Dashboard Grid Layout *!*/
+/*.dashboard {*/
+/*  display: grid;*/
+/*  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));*/
+/*  grid-gap: 20px;*/
+/*  max-width: 900px;*/
+/*  margin: 20px auto;  !* Add margin-top to create space between header and tiles *!*/
+/*  justify-items: center;*/
+/*}*/
+
+/*!* Widget (Project Tile) Styles *!*/
+/*.widget {*/
+/*  background-color: white;*/
+/*  border-radius: 8px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  padding: 20px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*  width: 100%;*/
+/*  max-width: 300px;*/
+/*  text-align: center;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget:hover {*/
+/*  transform: translateY(-5px) scale(1.05);*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*.widget img {*/
+/*  width: 100%;*/
+/*  height: auto;*/
+/*  border-radius: 6px;*/
+/*  margin-bottom: 15px;*/
+/*}*/
+
+/*.widget h3 {*/
+/*  font-size: 18px;*/
+/*  margin: 10px 0;*/
+/*}*/
+
+/*!* Widget Menu *!*/
+/*.widget-menu {*/
+/*  position: absolute;*/
+/*  top: 10px;*/
+/*  right: 10px;*/
+/*  font-size: 18px;*/
+/*  color: #007bff;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget-options {*/
+/*  display: none;*/
+/*  background-color: white;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  position: absolute;*/
+/*  top: 30px;*/
+/*  right: 0;*/
+/*  padding: 10px;*/
+/*  border-radius: 4px;*/
+/*  z-index: 100;*/
+/*}*/
+
+/*.widget-options.show {*/
+/*  display: block;*/
+/*}*/
+
+/*.widget-option {*/
+/*  padding: 10px;*/
+/*  cursor: pointer;*/
+/*  transition: background-color 0.2s ease;*/
+/*}*/
+
+/*.widget-option:hover {*/
+/*  background-color: #f1f1f1;*/
+/*}*/
+
+/*!* Hidden Class for Sidebar *!*/
+/*.hidden {*/
+/*  display: none;*/
+/*}*/
+
+/*!* Media Queries for Smaller Screens *!*/
+/*@media (max-width: 768px) {*/
+/*  .dashboard {*/
+/*    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));*/
+/*  }*/
+
+/*  .widget {*/
+/*    width: 100%;*/
+/*  }*/
+
+/*  .sidebar {*/
+/*    width: 220px;*/
+/*  }*/
+/*}*/
+
+
+
+
+/*body {*/
+/*  font-family: 'Roboto', Arial, sans-serif; !* Modern, clean font *!*/
+/*  margin: 0;*/
+/*  padding: 20px;*/
+/*  background-color: #f5f5f5;  !* Subtle background color *!*/
+/*}*/
+
+/*h1, h3 {*/
+/*  font-family: 'Montserrat', sans-serif;*/
+/*  color: #333;*/
+/*}*/
+
+/*h1 {*/
+/*  font-size: 26px;*/
+/*}*/
+
+/*.header-content {*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  justify-content: center; !* This centers the content horizontally *!*/
+/*  gap: 20px; !* Add space between the logo and the text *!*/
+/*}*/
+
+/*!* Style for the logo *!*/
+/*.logo {*/
+/*  height: 60px; !* Adjust the height of the logo as per your needs *!*/
+/*  width: auto; !* Maintain the aspect ratio *!*/
+/*}*/
+
+/*!* Header Styles *!*/
+/*header {*/
+/*  background-color: #fff; !* Keep the background white *!*/
+/*  color: #333;  !* Darker text for contrast *!*/
+/*  padding: 20px;*/
+/*  text-align: center;*/
+/*  margin-bottom: 20px;*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); !* Adds a soft shadow for elevation *!*/
+/*  border-radius: 8px; !* Slight rounding of the corners *!*/
+/*  position: relative;*/
+/*  z-index: 10;*/
+/*  max-width: 1200px;*/
+/*  margin: 0 auto; !* Centering the header *!*/
+/*}*/
+
+
+/*button#createProjectBtn {*/
+/*  background-color: #28a745; !* Green background *!*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 12px 24px;*/
+/*  cursor: pointer;*/
+/*  font-size: 16px;*/
+/*  border-radius: 25px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*  position: absolute; !* Make it always appear at the top left *!*/
+/*  top: 120px; !* Adjust based on your layout *!*/
+/*  left: 20px; !* Align to the extreme left *!*/
+/*}*/
+
+/*button#createProjectBtn:hover {*/
+/*  transform: translateY(-2px);*/
+/*  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+
+
+/*!* Modal (background) *!*/
+/*.modal {*/
+/*  display: none; !* Hidden by default *!*/
+/*  position: fixed; !* Stay in place *!*/
+/*  z-index: 200; !* Sits above other content *!*/
+/*  left: 0;*/
+/*  top: 0;*/
+/*  width: 100%; !* Full width *!*/
+/*  height: 100%; !* Full height *!*/
+/*  overflow: auto; !* Enable scroll if needed *!*/
+/*  background-color: rgba(0, 0, 0, 0.5); !* Black background with transparency *!*/
+/*}*/
+
+/*!* Modal Content *!*/
+/*.modal-content {*/
+/*  background-color: white;*/
+/*  margin: 15% auto; !* 15% from the top and centered *!*/
+/*  padding: 20px;*/
+/*  border: 1px solid #888;*/
+/*  width: 80%; !* Could be more or less, depending on screen size *!*/
+/*  max-width: 500px; !* Limit the width of the modal *!*/
+/*  border-radius: 10px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*!* Modal Close Button *!*/
+/*.close {*/
+/*  color: #aaa;*/
+/*  float: right;*/
+/*  font-size: 28px;*/
+/*  font-weight: bold;*/
+/*}*/
+
+/*.close:hover,*/
+/*.close:focus {*/
+/*  color: black;*/
+/*  text-decoration: none;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*!* Fade-in animation *!*/
+/*@keyframes fadeIn {*/
+/*  from {*/
+/*    opacity: 0;*/
+/*  }*/
+/*  to {*/
+/*    opacity: 1;*/
+/*  }*/
+/*}*/
+
+/*!* Back to Dashboard Button Styles *!*/
+/*.back-btn {*/
+/*  position: absolute;*/
+/*  top: 20px;*/
+/*  left: 20px;*/
+/*  background-color: transparent; !* No background *!*/
+/*  border: none;*/
+/*  cursor: pointer;*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  font-size: 18px;  !* Increase font size *!*/
+/*  z-index: 15;  !* Ensure the button is above other content *!*/
+/*}*/
+
+/*.back-btn img {*/
+/*  width: 40px; !* Adjust the size of the back icon *!*/
+/*  height: auto;*/
+/*}*/
+
+/*.back-btn span {*/
+/*  margin-left: 5px;*/
+/*  font-size: 16px;*/
+/*  color: #333;*/
+/*}*/
+
+
+/*!* Dashboard Grid Layout *!*/
+/*.dashboard {*/
+/*  display: grid;*/
+/*  grid-template-columns: repeat(3, 1fr);  !* Limit to 3 projects per row *!*/
+/*  grid-gap: 20px;*/
+/*  max-width: 1200px;  !* Adjust this width as necessary *!*/
+/*  margin: 20px auto;*/
+/*  justify-items: center;*/
+/*}*/
+
+
+/*!* Widget (Project Tile) Styles *!*/
+/*.widget {*/
+/*  background-color: white;*/
+/*  border-radius: 8px;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  padding: 20px;*/
+/*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
+/*  width: 100%;*/
+/*  max-width: 300px;*/
+/*  text-align: center;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget:hover {*/
+/*  transform: translateY(-5px) scale(1.05);*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);*/
+/*}*/
+
+/*.widget img {*/
+/*  width: 100%;*/
+/*  height: auto;*/
+/*  border-radius: 6px;*/
+/*  margin-bottom: 15px;*/
+/*}*/
+
+/*.widget h3 {*/
+/*  font-size: 18px;*/
+/*  margin: 10px 0;*/
+/*}*/
+
+/*!* Widget Menu *!*/
+/*.widget-menu {*/
+/*  position: absolute;*/
+/*  top: 10px;*/
+/*  right: 10px;*/
+/*  font-size: 18px;*/
+/*  color: #007bff;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.widget-options {*/
+/*  display: none;*/
+/*  background-color: white;*/
+/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+/*  position: absolute;*/
+/*  top: 30px;*/
+/*  right: 0;*/
+/*  padding: 10px;*/
+/*  border-radius: 4px;*/
+/*  z-index: 100;*/
+/*}*/
+
+/*.widget-options.show {*/
+/*  display: block;*/
+/*}*/
+
+/*.widget-option {*/
+/*  padding: 10px;*/
+/*  cursor: pointer;*/
+/*  transition: background-color 0.2s ease;*/
+/*}*/
+
+/*.widget-option:hover {*/
+/*  background-color: #f1f1f1;*/
+/*}*/
+
+/*!* Sidebar Styles *!*/
+/*.sidebar {*/
+/*  position: fixed;*/
+/*  top: 0;*/
+/*  left: 0;*/
+/*  width: 250px;*/
+/*  height: 100%;*/
+/*  background-color: #f0f0f0; !* Light grey background color *!*/
+/*  color: #333; !* Darker text for better readability *!*/
+/*  padding: 20px;*/
+/*  z-index: 100;*/
+/*  transition: transform 0.3s ease-in-out;*/
+/*  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);*/
+/*  display: flex; !* Use flexbox to structure content *!*/
+/*  flex-direction: column;*/
+/*  gap: 20px; !* Add space between sections *!*/
+/*}*/
+
+/*!* Sidebar Section Headers *!*/
+/*.sidebar h4 {*/
+/*  color: #333;*/
+/*  font-weight: bold;*/
+/*  font-size: 20px;*/
+/*  margin-bottom: 10px;*/
+/*}*/
+
+/*!* Sensors Checkbox Styling *!*/
+/*.sidebar label {*/
+/*  display: block;*/
+/*  margin-bottom: 15px;*/
+/*  color: #333;*/
+/*  font-size: 16px;*/
+/*  padding-left: 5px;*/
+/*}*/
+
+
+/*button#doneBtn {*/
+/*  background-color: #28a745; !* Same green background *!*/
+/*  color: white;*/
+/*  border: none;*/
+/*  padding: 10px 15px;*/
+/*  cursor: pointer;*/
+/*  font-size: 14px;*/
+/*  border-radius: 4px;*/
+/*  transition: background-color 0.3s ease;*/
+/*}*/
+
+/*button#doneBtn:hover {*/
+/*  background-color: #218838; !* Darken the green slightly on hover *!*/
+/*}*/
+/*!* Hidden Class for Sidebar *!*/
+/*.hidden {*/
+/*  display: none;*/
+/*}*/
+
+
+
+/*@media (max-width: 768px) {*/
+/*  .dashboard {*/
+/*    grid-template-columns: repeat(2, 1fr); !* 2 projects per row on smaller screens *!*/
+/*  }*/
+/*}*/
+
+/*@media (max-width: 480px) {*/
+/*  .dashboard {*/
+/*    grid-template-columns: repeat(1, 1fr); !* 1 project per row on very small screens *!*/
+/*  }*/
+/*}*/
+
+
+
 body {
   font-family: 'Roboto', Arial, sans-serif; /* Modern, clean font */
   margin: 0;
@@ -346,6 +1746,19 @@ h1, h3 {
 
 h1 {
   font-size: 26px;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* This centers the content horizontally */
+  gap: 20px; /* Add space between the logo and the text */
+}
+
+/* Style for the logo */
+.logo {
+  height: 60px; /* Adjust the height of the logo as per your needs */
+  width: auto; /* Maintain the aspect ratio */
 }
 
 /* Header Styles */
@@ -363,19 +1776,75 @@ header {
   margin: 0 auto; /* Centering the header */
 }
 
+
 button#createProjectBtn {
-  background-color: #28a745;
+  background-color: #28a745; /* Green background */
   color: white;
   border: none;
-  padding: 10px 20px;
+  padding: 12px 24px;
   cursor: pointer;
-  font-size: 14px;
-  border-radius: 5px;
-  transition: background-color 0.3s ease;
+  font-size: 16px;
+  border-radius: 25px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: absolute; /* Make it always appear at the top left */
+  top: 120px; /* Adjust based on your layout */
+  left: 20px; /* Align to the extreme left */
 }
 
 button#createProjectBtn:hover {
-  background-color: #218838;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+
+/* Modal (background) */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 200; /* Sits above other content */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgba(0, 0, 0, 0.5); /* Black background with transparency */
+}
+
+/* Modal Content */
+.modal-content {
+  background-color: white;
+  margin: 15% auto; /* 15% from the top and centered */
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%; /* Could be more or less, depending on screen size */
+  max-width: 500px; /* Limit the width of the modal */
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Modal Close Button */
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: black;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Fade-in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Back to Dashboard Button Styles */
@@ -388,11 +1857,12 @@ button#createProjectBtn:hover {
   cursor: pointer;
   display: flex;
   align-items: center;
-  font-size: 18px;  /* Increase font size */  z-index: 15;  /* Ensure the button is above other content */
+  font-size: 18px;  /* Increase font size */
+  z-index: 15;  /* Ensure the button is above other content */
 }
 
 .back-btn img {
-  width: 40px;/* Adjust the size of the back icon */
+  width: 40px; /* Adjust the size of the back icon */
   height: auto;
 }
 
@@ -402,15 +1872,17 @@ button#createProjectBtn:hover {
   color: #333;
 }
 
+
 /* Dashboard Grid Layout */
 .dashboard {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(3, 1fr);  /* Limit to 3 projects per row */
   grid-gap: 20px;
-  max-width: 900px;
-  margin: 20px auto;  /* Add margin-top to create space between header and tiles */
+  max-width: 1200px;  /* Adjust this width as necessary */
+  margin: 20px auto;
   justify-items: center;
 }
+
 
 /* Widget (Project Tile) Styles */
 .widget {
@@ -426,8 +1898,8 @@ button#createProjectBtn:hover {
 }
 
 .widget:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
 
 .widget img {
@@ -440,46 +1912,6 @@ button#createProjectBtn:hover {
 .widget h3 {
   font-size: 18px;
   margin: 10px 0;
-}
-
-/* Sidebar Styles */
-.sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 250px;
-  height: 100%;
-  background-color: #343a40; /* Dark background for sidebar */
-  color: white;
-  padding: 20px;
-  z-index: 100;
-  transition: transform 0.3s ease-in-out;
-  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
-}
-
-.sidebar h4 {
-  color: white;
-}
-
-.sidebar label {
-  display: block;
-  margin-bottom: 15px;
-  color: white;
-}
-
-button#doneBtn {
-  background-color: #007bff;
-  color: white;
-  border: none;
-  padding: 10px 15px;
-  cursor: pointer;
-  font-size: 14px;
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
-}
-
-button#doneBtn:hover {
-  background-color: #0056b3;
 }
 
 /* Widget Menu */
@@ -518,22 +1950,90 @@ button#doneBtn:hover {
   background-color: #f1f1f1;
 }
 
+/* Sidebar Styles */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 250px;
+  height: 100%;
+  background-color: #f0f0f0; /* Light grey background color */
+  color: #333; /* Darker text for better readability */
+  padding: 20px;
+  z-index: 100;
+  transition: transform 0.3s ease-in-out;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  display: flex; /* Use flexbox to structure content */
+  flex-direction: column;
+  gap: 20px; /* Add space between sections */
+  border-right: 2px solid #e0e0e0; /* Subtle right border */
+}
+
+/* Sidebar Section Headers */
+.sidebar h4 {
+  color: #333;
+  font-weight: bold;
+  font-size: 20px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ccc; /* Add an underline */
+}
+
+/* Sensors Checkbox Styling */
+.sidebar label {
+  display: block;
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 16px;
+  padding-left: 10px;
+  cursor: pointer; /* Change the cursor to pointer for checkboxes */
+}
+
+/* Sensors Section */
+.sensor-section {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+}
+
+/* Buttons Styling */
+button#doneBtn,
+button#createProjectBtn {
+  background-color: #28a745; /* Same green background */
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+button#doneBtn:hover,
+button#createProjectBtn:hover {
+  background-color: #218838; /* Darken the green slightly on hover */
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
 /* Hidden Class for Sidebar */
 .hidden {
   display: none;
 }
 
-/* Media Queries for Smaller Screens */
+
+
 @media (max-width: 768px) {
   .dashboard {
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  }
-
-  .widget {
-    width: 100%;
-  }
-
-  .sidebar {
-    width: 220px;
+    grid-template-columns: repeat(2, 1fr); /* 2 projects per row on smaller screens */
   }
 }
+
+@media (max-width: 480px) {
+  .dashboard {
+    grid-template-columns: repeat(1, 1fr); /* 1 project per row on very small screens */
+  }
+}
+

@@ -24,6 +24,9 @@
 
 
 
+
+
+
 <!--<!DOCTYPE html>-->
 <!--<html lang="en">-->
 <!--<head>-->
@@ -55,6 +58,12 @@
 <!--  &lt;!&ndash; Dynamic project tiles will be inserted here by JavaScript &ndash;&gt;-->
 <!--</div>-->
 
+<!--&lt;!&ndash; Back to Dashboard Button (hidden by default) &ndash;&gt;-->
+<!--<button class="back-btn hidden" id="backToDashboard">-->
+<!--  <img src="path-to-your-arrow-image.png" alt="Back">-->
+<!--  <span>Back to Dashboard</span>-->
+<!--</button>-->
+
 <!--&lt;!&ndash; Button to create a new project (Initially visible) &ndash;&gt;-->
 <!--<button id="createProjectBtn">Create New Project</button>-->
 
@@ -66,6 +75,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,23 +84,48 @@
   <title>Projects Dashboard</title>
   <link rel="stylesheet" type="text/css" href="styles.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"> <!-- Font Awesome Icons -->
-
   <!-- Include Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
+
 <header>
-  <h1 id="pageTitle">Hi, I'm IMHI SenseLab</h1> <!-- Ensure title is visible and has an ID for dynamic changes -->
+  <div class="header-content">
+    <img src="logo.png" alt="IMHI SenseLab Logo" class="logo">
+    <h1 id="pageTitle">Hi, I'm IMHI SenseLab</h1>
+  </div>
 </header>
 
-<!-- Sidebar for Sensor Selection (Initially hidden) -->
-<div id="sidebar" class="sidebar hidden">
-  <h4>Select Sensors</h4>
-  <label for="heartRate"><input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate</label><br>
-  <label for="accelerometer"><input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer</label><br>
+<!-- Modal for Project Creation Confirmation -->
+<!-- Modal for Deletion Confirmation -->
+<div id="myModal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>Confirm Project Deletion</h2> <!-- Updated Title -->
+    <p>Are you sure you want to delete this project?</p> <!-- Updated Message -->
+    <button id="confirmDeleteProject">Confirm</button> <!-- Delete Button -->
+    <button id="cancelDeleteProject">Cancel</button> <!-- Cancel Button -->
+  </div>
+</div>
+
+
+
+<!-- Sidebar for Sensor Selection with Dropdown (Updated) -->
+<div id="sidebar" class="sidebar">
+  <h4>Dashboard</h4>
+
+  <div class="dropdown">
+    <h4 class="dropdown-header">Sensors</h4>
+    <div class="dropdown-content">
+      <label for="heartRate"><input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate</label><br>
+      <label for="accelerometer"><input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer</label><br>
+    </div>
+  </div>
+
   <button id="doneBtn">Done</button>
 </div>
+
 
 <!-- Main Dashboard for Projects -->
 <div class="dashboard" id="dashboard">
