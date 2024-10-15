@@ -1,80 +1,3 @@
-<!--original-->
-<!--&lt;!&ndash; index.html&ndash;&gt;-->
-<!--<!DOCTYPE html>-->
-<!--<html lang="en">-->
-<!--<head>-->
-<!--  <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-<!--  <title>Projects Dashboard</title>-->
-<!--  <link rel="stylesheet" type="text/css" href="styles.css">-->
-<!--</head>-->
-<!--<body>-->
-<!--  <header>-->
-<!--    <h1>Hi, I'm IMHI SenseLab</h1>-->
-<!--  </header>-->
-<!--  <div class="dashboard">-->
-<!--    <div id="project1" class="widget">-->
-<!--      <img src="first.png" alt="Project 1">-->
-<!--      <h3>Project 1</h3>-->
-<!--    </div>-->
-<!--    &lt;!&ndash; Add more project widgets as needed &ndash;&gt;-->
-<!--  </div>-->
-<!--  <script src="script.js"></script>-->
-<!--</body>-->
-<!--</html>-->
-
-
-
-
-
-
-<!--<!DOCTYPE html>-->
-<!--<html lang="en">-->
-<!--<head>-->
-<!--  <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-<!--  <meta charset="UTF-8">-->
-<!--  <title>Projects Dashboard</title>-->
-<!--  <link rel="stylesheet" type="text/css" href="styles.css">-->
-<!--  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"> &lt;!&ndash; Font Awesome Icons &ndash;&gt;-->
-
-<!--  &lt;!&ndash; Include Chart.js &ndash;&gt;-->
-<!--  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
-<!--</head>-->
-<!--<body>-->
-
-<!--<header>-->
-<!--  <h1 id="pageTitle">Hi, I'm IMHI SenseLab</h1> &lt;!&ndash; Ensure title is visible and has an ID for dynamic changes &ndash;&gt;-->
-<!--</header>-->
-
-<!--&lt;!&ndash; Sidebar for Sensor Selection (Initially hidden) &ndash;&gt;-->
-<!--<div id="sidebar" class="sidebar hidden">-->
-<!--  <h4>Select Sensors</h4>-->
-<!--  <label for="heartRate"><input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate</label><br>-->
-<!--  <label for="accelerometer"><input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer</label><br>-->
-<!--  <button id="doneBtn">Done</button>-->
-<!--</div>-->
-
-<!--&lt;!&ndash; Main Dashboard for Projects &ndash;&gt;-->
-<!--<div class="dashboard" id="dashboard">-->
-<!--  &lt;!&ndash; Dynamic project tiles will be inserted here by JavaScript &ndash;&gt;-->
-<!--</div>-->
-
-<!--&lt;!&ndash; Back to Dashboard Button (hidden by default) &ndash;&gt;-->
-<!--<button class="back-btn hidden" id="backToDashboard">-->
-<!--  <img src="path-to-your-arrow-image.png" alt="Back">-->
-<!--  <span>Back to Dashboard</span>-->
-<!--</button>-->
-
-<!--&lt;!&ndash; Button to create a new project (Initially visible) &ndash;&gt;-->
-<!--<button id="createProjectBtn">Create New Project</button>-->
-
-<!--&lt;!&ndash; Script for handling dynamic content &ndash;&gt;-->
-<!--<script src="script.js"></script>-->
-
-<!--</body>-->
-<!--</html>-->
-
-
-
 
 <!DOCTYPE html>
 <html lang="en">
@@ -112,19 +35,64 @@
 
 
 <!-- Sidebar for Sensor Selection with Dropdown (Updated) -->
-<div id="sidebar" class="sidebar">
-  <h4>Dashboard</h4>
+<!--<div id="sidebar" class="sidebar">-->
+<!--  <h4>Dashboard</h4>-->
 
-  <div class="dropdown">
-    <h4 class="dropdown-header">Sensors</h4>
-    <div class="dropdown-content">
-      <label for="heartRate"><input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate</label><br>
-      <label for="accelerometer"><input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer</label><br>
-    </div>
+<!--  <div class="dropdown">-->
+<!--    <h4 class="dropdown-header">Sensors</h4>-->
+<!--    <div class="dropdown-content">-->
+<!--      <label for="heartRate"><input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate</label><br>-->
+<!--      <label for="accelerometer"><input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer</label><br>-->
+<!--    </div>-->
+<!--  </div>-->
+
+<!--  <button id="doneBtn">Done</button>-->
+<!--</div>-->
+
+
+<div id="sidebar" class="sidebar hidden">
+  <h4>Select Project Mode</h4>
+  <label>
+    <input type="radio" id="realTime" name="mode" value="Real Time"> Real Time
+  </label><br>
+  <label>
+    <input type="radio" id="offline" name="mode" value="Offline"> Offline
+  </label><br>
+
+  <h4>Select Sensors</h4>
+  <label>
+    <input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate
+  </label><br>
+  <label>
+    <input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer
+  </label><br>
+
+  <!-- CSV File inputs for each sensor -->
+  <div id="heartRateCSVContainer" class="csvInputContainer hidden">
+    <h4>Select CSV File for Heart Rate</h4>
+    <input type="file" id="heartRateCSVFileInput" accept=".csv">
   </div>
+
+  <div id="accelerometerCSVContainer" class="csvInputContainer hidden">
+    <h4>Select CSV File for Accelerometer</h4>
+    <input type="file" id="accelerometerCSVFileInput" accept=".csv">
+  </div>
+
 
   <button id="doneBtn">Done</button>
 </div>
+
+
+<!--<div id="sidebar" class="sidebar hidden">-->
+<!--  <h4>Select Project Mode</h4>-->
+<!--  <label><input type="radio" id="realTime" name="mode" value="Real Time"> Real Time</label><br>-->
+<!--  <label><input type="radio" id="offline" name="mode" value="Offline"> Offline</label><br>-->
+<!--  <h4>Select Sensors</h4>-->
+<!--  <label><input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate</label><br>-->
+<!--  <label><input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer</label><br>-->
+<!--  <button id="doneBtn">Done</button>-->
+<!--</div>-->
+
 
 
 <!-- Main Dashboard for Projects -->
@@ -132,9 +100,13 @@
   <!-- Dynamic project tiles will be inserted here by JavaScript -->
 </div>
 
+<div id="chartContainer" class="chart-container hidden">
+  <!-- Charts will be dynamically inserted here -->
+</div>
+
 <!-- Back to Dashboard Button (hidden by default) -->
 <button class="back-btn hidden" id="backToDashboard">
-  <img src="path-to-your-arrow-image.png" alt="Back">
+  <img src="back.png" alt="Back to Dashboard" class="back-icon">
   <span>Back to Dashboard</span>
 </button>
 

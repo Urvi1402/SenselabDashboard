@@ -80,11 +80,12 @@ h1 {
 
 .chart-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
     grid-auto-rows: 1fr;
-    gap: 10px;
+    gap: 20px;
     overflow: auto;
-    max-height: calc(100vh - 70px);
+    max-height: calc(100vh - 100px);
+    padding: 20px;
 }
 
 @media (min-width: 1200px) {
@@ -96,8 +97,11 @@ h1 {
 .chart-wrapper {
     position: relative;
     width: 100%;
-    height: 100%;
-    padding: 5px;
+    /*height: 100%;*/
+    /*padding: 5px;*/
+    /*box-sizing: border-box;*/
+    height: 400px; /* Increased height from aspect-ratio */
+    padding: 10px;
     box-sizing: border-box;
     aspect-ratio: 1 / 1;
 }
