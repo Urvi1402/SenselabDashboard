@@ -184,11 +184,42 @@ document.addEventListener('DOMContentLoaded', () => {
     dashboard.appendChild(projectDiv);
   }
 
+
+  function showProjectDetails(project) {
+    const dashboard = document.getElementById('dashboard');
+    dashboard.innerHTML = ''; // Clear the current content
+
+    // Populate the Project 1 screen with details
+    createProjectTile(project.mode, project.sensors, {
+      heartRateCSVFile: project.csvFiles ? project.csvFiles.heartRateCSVFile : null,
+      accelerometerCSVFile: project.csvFiles ? project.csvFiles.accelerometerCSVFile : null
+    }, project.id);
+
+    // Show "Create New Project" button
+    document.getElementById('createProjectBtn').classList.remove('hidden');
+
+    // Hide "Back to Dashboard" button (not needed on Project 1 screen)
+    document.getElementById('backToDashboard').classList.add('hidden');
+  }
+
   // Function to display sensor tiles
   function displaySensorTiles(sensors, mode, csvFiles) {
     const dashboard = document.getElementById('dashboard');
     dashboard.innerHTML = '';  // Clear the current dashboard content
 
+    // Hide Create Project button when viewing sensor tiles
+    document.getElementById('createProjectBtn').classList.add('hidden');
+
+    document.getElementById('backToDashboard').classList.remove('hidden');
+
+
+    backToDashboardBtn.onclick = function () {
+      showProjectDetails({
+        name: 'Project 1',
+        mode: 'Offline',
+        sensors: ['Heart Rate', 'Accelerometer']
+      });
+    };
     sensors.forEach(sensor => {
       const sensorDiv = document.createElement('div');
       sensorDiv.classList.add('widget');
@@ -203,6 +234,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       dashboard.appendChild(sensorDiv);
     });
+
+
   }
 
   // Function to redirect to correct graph based on sensor and mode
@@ -219,6 +252,13 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('chartContainer').classList.remove('hidden');
       document.getElementById('backToDashboard').classList.remove('hidden');
 
+
+      backToDashboardBtn.onclick = function () {
+        displaySensorTiles(['Heart Rate', 'Accelerometer'], 'Offline', {
+          heartRateCSVFile,
+          accelerometerCSVFile
+        });
+      };
       // Plot the CSV data
       if (sensor === 'Heart Rate' && csvFiles.heartRateCSVFile) {
         plotCSVData('Heart Rate', csvFiles.heartRateCSVFile);
@@ -229,6 +269,41 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   }
+
+  // Function to plot sensor data from a selected CSV file
+  // function plotCSVData(sensor, csvFile) {
+  //   console.log(`Plotting data for sensor: ${sensor}`);
+  //
+  //   // Reset previous charts and data
+  //   charts.forEach(chart => chart.destroy());
+  //   charts = [];
+  //   currentIndex = 0;
+  //   document.getElementById('chartContainer').innerHTML = '';
+  //
+  //   readCsvFile(csvFile).then(() => {
+  //     let chartTypes = [];
+  //
+  //     // Determine chart types based on sensor
+  //     if (sensor === 'Accelerometer') {
+  //       chartTypes = ['X', 'Y', 'Z'];
+  //     } else if (sensor === 'Heart Rate') {
+  //       chartTypes = ['GSR', 'HR'];
+  //     } else {
+  //       console.error('Unknown sensor type:', sensor);
+  //       return;
+  //     }
+  //
+  //     // Initialize charts for the selected sensor
+  //     initializeCharts(chartTypes, sensor);
+  //
+  //     // Start plotting the data for the selected sensor
+  //     startPlotting(chartTypes, sensor);
+  //
+  //   }).catch(error => {
+  //     console.error('Error reading CSV data:', error);
+  //   });
+  // }
+
 
   // Function to plot sensor data from a selected CSV file
   function plotCSVData(sensor, csvFile) {
@@ -254,11 +329,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Initialize charts for the selected sensor
-      initializeCharts(chartTypes, sensor);
+      initializeCharts(sensor);  // Ensure charts are initialized before plotting
 
       // Start plotting the data for the selected sensor
-      startPlotting(chartTypes, sensor);
-
+      startPlotting(chartTypes, sensor);  // Call this after initializing charts
     }).catch(error => {
       console.error('Error reading CSV data:', error);
     });
@@ -349,20 +423,55 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Function to initialize the charts
-  function initializeCharts(chartTypes, sensor) {
+  // function initializeCharts(chartTypes, sensor) {
+  //   const chartContainer = document.getElementById('chartContainer');
+  //   chartContainer.innerHTML = '';  // Clear existing charts
+  //
+  //   const initialData = csvData.slice(0, initialDataPoints);
+  //   const initialLabels = initialData.map(entry => {
+  //     if (sensor === 'Accelerometer') {
+  //       return entry.timestamp.split(' ')[1];
+  //     } else if (sensor === 'Heart Rate') {
+  //       return entry.actual_time ? formatTime(entry.actual_time.split(' ')[1].split('.')[0]) : 'N/A';
+  //     }
+  //   });
+  //
+  //   chartTypes.forEach(type => {
+  //     const chartWrapper = document.createElement('div');
+  //     chartWrapper.className = 'chart-wrapper';
+  //     const canvas = document.createElement('canvas');
+  //     chartWrapper.appendChild(canvas);
+  //     chartContainer.appendChild(chartWrapper);
+  //
+  //     const ctx = canvas.getContext('2d');
+  //     let initialValues = [];
+  //     let movingAverageData = [];
+  //
+  //     if (sensor === 'Accelerometer') {
+  //       initialValues = initialData.map(entry => entry[type]);
+  //       movingAverageData = calculateMovingAverage(initialValues, movingAverageWindowSize);
+  //     } else if (sensor === 'Heart Rate') {
+  //       initialValues = initialData.map(entry => entry[type]);
+  //       movingAverageData = calculateMovingAverage(initialValues, movingAverageWindowSize);
+  //     }
+  //
+  //     charts.push(createChart(ctx, type, initialLabels, initialValues, movingAverageData));
+  //   });
+  // }
+
+  function initializeCharts(sensor) {
     const chartContainer = document.getElementById('chartContainer');
     chartContainer.innerHTML = '';  // Clear existing charts
 
-    const initialData = csvData.slice(0, initialDataPoints);
-    const initialLabels = initialData.map(entry => {
-      if (sensor === 'Accelerometer') {
-        return entry.timestamp.split(' ')[1];
-      } else if (sensor === 'Heart Rate') {
-        return entry.actual_time ? formatTime(entry.actual_time.split(' ')[1].split('.')[0]) : 'N/A';
-      }
-    });
+    if (sensor === 'Accelerometer') {
+      // Initialize Accelerometer chart with X, Y, Z coordinates
+      const initialData = csvData.slice(0, initialDataPoints);
+      const initialLabels = initialData.map(entry => entry.timestamp.split(' ')[1]);
 
-    chartTypes.forEach(type => {
+      const xData = initialData.map(entry => entry.X);
+      const yData = initialData.map(entry => entry.Y);
+      const zData = initialData.map(entry => entry.Z);
+
       const chartWrapper = document.createElement('div');
       chartWrapper.className = 'chart-wrapper';
       const canvas = document.createElement('canvas');
@@ -370,24 +479,164 @@ document.addEventListener('DOMContentLoaded', () => {
       chartContainer.appendChild(chartWrapper);
 
       const ctx = canvas.getContext('2d');
-      let initialValues = [];
-      let movingAverageData = [];
 
-      if (sensor === 'Accelerometer') {
-        initialValues = initialData.map(entry => entry[type]);
-        movingAverageData = calculateMovingAverage(initialValues, movingAverageWindowSize);
-      } else if (sensor === 'Heart Rate') {
-        initialValues = initialData.map(entry => entry[type]);
-        movingAverageData = calculateMovingAverage(initialValues, movingAverageWindowSize);
-      }
+      const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: initialLabels,
+          datasets: [
+            {
+              label: 'X Coordinate',
+              data: xData,
+              borderColor: 'rgba(255, 99, 132, 1)',
+              backgroundColor: 'rgba(255, 99, 132, 0.2)',
+              fill: false,
+              borderWidth: 2
+            },
+            {
+              label: 'Y Coordinate',
+              data: yData,
+              borderColor: 'rgba(54, 162, 235, 1)',
+              backgroundColor: 'rgba(54, 162, 235, 0.2)',
+              fill: false,
+              borderWidth: 2
+            },
+            {
+              label: 'Z Coordinate',
+              data: zData,
+              borderColor: 'rgba(75, 192, 192, 1)',
+              backgroundColor: 'rgba(75, 192, 192, 0.2)',
+              fill: false,
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              display: true,
+              title: { display: true, text: 'Time' }
+            },
+            y: {
+              display: true,
+              title: { display: true, text: 'Coordinate Value' }
+            }
+          },
+          plugins: {
+            legend: { display: true, position: 'top' }
+          }
+        }
+      });
 
-      charts.push(createChart(ctx, type, initialLabels, initialValues, movingAverageData));
-    });
+      charts.push(chart);  // Ensure the chart is pushed into the array
+    } else if (sensor === 'Heart Rate') {
+      // Initialize two charts for GSR and HR
+      const initialData = csvData.slice(0, initialDataPoints);
+      const initialLabels = initialData.map(entry => entry.timestamp.split(' ')[1]);
+
+      // GSR chart
+      const chartWrapperGSR = document.createElement('div');
+      chartWrapperGSR.className = 'chart-wrapper';
+      const canvasGSR = document.createElement('canvas');
+      chartWrapperGSR.appendChild(canvasGSR);
+      chartContainer.appendChild(chartWrapperGSR);
+
+      const ctxGSR = canvasGSR.getContext('2d');
+
+      const gsrData = initialData.map(entry => entry.GSR);
+
+      const gsrChart = new Chart(ctxGSR, {
+        type: 'line',
+        data: {
+          labels: initialLabels,
+          datasets: [
+            {
+              label: 'GSR',
+              data: gsrData,
+              borderColor: 'rgba(255, 99, 132, 1)',
+              backgroundColor: 'rgba(255, 99, 132, 0.2)',
+              fill: false,
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              display: true,
+              title: { display: true, text: 'Time' }
+            },
+            y: {
+              display: true,
+              title: { display: true, text: 'GSR' }
+            }
+          },
+          plugins: {
+            legend: { display: true, position: 'top' }
+          }
+        }
+      });
+
+      charts.push(gsrChart);  // Ensure the GSR chart is pushed into the array
+
+      // HR chart
+      const chartWrapperHR = document.createElement('div');
+      chartWrapperHR.className = 'chart-wrapper';
+      const canvasHR = document.createElement('canvas');
+      chartWrapperHR.appendChild(canvasHR);
+      chartContainer.appendChild(chartWrapperHR);
+
+      const ctxHR = canvasHR.getContext('2d');
+
+      const hrData = initialData.map(entry => entry.HR);
+
+      const hrChart = new Chart(ctxHR, {
+        type: 'line',
+        data: {
+          labels: initialLabels,
+          datasets: [
+            {
+              label: 'Heart Rate',
+              data: hrData,
+              borderColor: 'rgba(54, 162, 235, 1)',
+              backgroundColor: 'rgba(54, 162, 235, 0.2)',
+              fill: false,
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              display: true,
+              title: { display: true, text: 'Time' }
+            },
+            y: {
+              display: true,
+              title: { display: true, text: 'Heart Rate' }
+            }
+          },
+          plugins: {
+            legend: { display: true, position: 'top' }
+          }
+        }
+      });
+
+      charts.push(hrChart);  // Ensure the HR chart is pushed into the array
+    }
   }
+
+
 
   // Helper function to format time (e.g., from "14:31:29" to "14:31")
   function formatTime(timeStr) {
-    return timeStr.slice(0, 5); // Extract "HH:MM"
+    return timeStr.slice(0, 8); // Extract "HH:MM"
   }
 
   // Function to create a new chart
@@ -437,37 +686,110 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Function to plot data
+  // function plotData(chartTypes, sensor) {
+  //   if (currentIndex < csvData.length) {
+  //     const entry = csvData[currentIndex];
+  //     const time = sensor === 'Heart Rate'
+  //         ? (entry.actual_time ? formatTime(entry.actual_time.split(' ')[1].split('.')[0]) : 'N/A')
+  //         : (entry.timestamp ? entry.timestamp.split(' ')[1] : 'N/A');
+  //
+  //     chartTypes.forEach((type, index) => {
+  //       let value;
+  //       if (sensor === 'Accelerometer') {
+  //         value = entry[type];
+  //       } else if (sensor === 'Heart Rate') {
+  //         value = entry[type];
+  //       }
+  //
+  //       if (isNaN(value)) {
+  //         console.error(`Invalid ${type} value at index ${currentIndex}:`, entry);
+  //       } else {
+  //         const currentData = charts[index].data.datasets[0].data;
+  //         const movingAverage = calculateMovingAverage([...currentData, value], movingAverageWindowSize).slice(-1)[0];
+  //         updateChartData(charts[index], time, value, movingAverage);
+  //       }
+  //     });
+  //
+  //     console.log(`Data point ${currentIndex}:`, entry);
+  //     currentIndex++;
+  //   } else {
+  //     console.log('No more data to plot.');
+  //     clearInterval(plottingInterval);
+  //   }
+  // }
+
   function plotData(chartTypes, sensor) {
     if (currentIndex < csvData.length) {
       const entry = csvData[currentIndex];
-      const time = sensor === 'Heart Rate'
-          ? (entry.actual_time ? formatTime(entry.actual_time.split(' ')[1].split('.')[0]) : 'N/A')
-          : (entry.timestamp ? entry.timestamp.split(' ')[1] : 'N/A');
+      let time;
 
-      chartTypes.forEach((type, index) => {
-        let value;
-        if (sensor === 'Accelerometer') {
-          value = entry[type];
-        } else if (sensor === 'Heart Rate') {
-          value = entry[type];
+      if (sensor === 'Heart Rate') {
+        // Extract time from 'actual_time' field
+        time = entry.actual_time ? formatTime(entry.actual_time.split(' ')[1].split('.')[0]) : 'N/A';
+      } else {
+        // Extract time from 'timestamp' field for Accelerometer
+        time = entry.timestamp ? entry.timestamp.split(' ')[1] : 'N/A';
+      }
+
+      if (sensor === 'Accelerometer') {
+        const chart = charts[0]; // Ensure the first chart exists for accelerometer
+        if (!chart) {
+          console.error('Accelerometer chart not found');
+          return;
         }
 
-        if (isNaN(value)) {
-          console.error(`Invalid ${type} value at index ${currentIndex}:`, entry);
-        } else {
-          const currentData = charts[index].data.datasets[0].data;
-          const movingAverage = calculateMovingAverage([...currentData, value], movingAverageWindowSize).slice(-1)[0];
-          updateChartData(charts[index], time, value, movingAverage);
+        if (chart.data.labels.length >= initialDataPoints) {
+          chart.data.labels.shift();
+          chart.data.datasets.forEach((dataset) => dataset.data.shift());
         }
-      });
 
-      console.log(`Data point ${currentIndex}:`, entry);
+        chart.data.labels.push(time); // Add new time label
+        chartTypes.forEach((type, index) => {
+          let value;
+          if (type === 'X') value = entry.X;
+          if (type === 'Y') value = entry.Y;
+          if (type === 'Z') value = entry.Z;
+          chart.data.datasets[index].data.push(value);
+        });
+
+        chart.update(); // Refresh the chart
+
+      } else if (sensor === 'Heart Rate') {
+        const chartGSR = charts[0]; // GSR chart
+        const chartHR = charts[1];  // HR chart
+        if (!chartGSR || !chartHR) {
+          console.error('Heart Rate charts not found');
+          return;
+        }
+
+        // Update GSR Chart
+        if (chartGSR.data.labels.length >= initialDataPoints) {
+          chartGSR.data.labels.shift();
+          chartGSR.data.datasets[0].data.shift();
+        }
+        chartGSR.data.labels.push(time);
+        chartGSR.data.datasets[0].data.push(entry.GSR);
+        chartGSR.update();
+
+        // Update HR Chart
+        if (chartHR.data.labels.length >= initialDataPoints) {
+          chartHR.data.labels.shift();
+          chartHR.data.datasets[0].data.shift();
+        }
+        chartHR.data.labels.push(time);
+        chartHR.data.datasets[0].data.push(entry.HR);
+        chartHR.update();
+      }
+
       currentIndex++;
     } else {
       console.log('No more data to plot.');
       clearInterval(plottingInterval);
     }
   }
+
+
+
 
   // Function to update chart data
   function updateChartData(chart, label, value, movingAverageValue) {
@@ -536,5 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
     charts = [];  // Reset charts array
     currentIndex = 0;  // Reset data index
     clearInterval(plottingInterval); // Ensure the interval is cleared
+
+    document.getElementById('createProjectBtn').classList.remove('hidden');
   }
 });
