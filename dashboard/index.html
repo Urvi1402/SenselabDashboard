@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,7 +11,6 @@
 </head>
 <body>
 
-
 <header>
   <div class="header-content">
     <img src="logo.png" alt="IMHI SenseLab Logo" class="logo">
@@ -20,40 +18,25 @@
   </div>
 </header>
 
-<!-- Modal for Project Creation Confirmation -->
 <!-- Modal for Deletion Confirmation -->
-<div id="myModal" class="modal">
+<div id="myModal" class="modal hidden">
   <div class="modal-content">
     <span class="close">&times;</span>
-    <h2>Confirm Project Deletion</h2> <!-- Updated Title -->
-    <p>Are you sure you want to delete this project?</p> <!-- Updated Message -->
-    <button id="confirmDeleteProject">Confirm</button> <!-- Delete Button -->
-    <button id="cancelDeleteProject">Cancel</button> <!-- Cancel Button -->
+    <h2>Confirm Project Deletion</h2>
+    <p>Are you sure you want to delete this project?</p>
+    <button id="confirmDeleteProject">Confirm</button>
+    <button id="cancelDeleteProject">Cancel</button>
   </div>
 </div>
 
-
-
-<!-- Sidebar for Sensor Selection with Dropdown (Updated) -->
-<!--<div id="sidebar" class="sidebar">-->
-<!--  <h4>Dashboard</h4>-->
-
-<!--  <div class="dropdown">-->
-<!--    <h4 class="dropdown-header">Sensors</h4>-->
-<!--    <div class="dropdown-content">-->
-<!--      <label for="heartRate"><input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate</label><br>-->
-<!--      <label for="accelerometer"><input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer</label><br>-->
-<!--    </div>-->
-<!--  </div>-->
-
-<!--  <button id="doneBtn">Done</button>-->
-<!--</div>-->
-
-
+<!-- Sidebar for Project Creation -->
 <div id="sidebar" class="sidebar hidden">
+  <h4>Project Name</h4>
+  <input type="text" id="projectName" name="projectName" placeholder="Enter project name" required>
+
   <h4>Select Project Mode</h4>
   <label>
-    <input type="radio" id="realTime" name="mode" value="Real Time"> Real Time
+    <input type="radio" id="realTime" name="mode" value="Real-Time"> Real-Time
   </label><br>
   <label>
     <input type="radio" id="offline" name="mode" value="Offline"> Offline
@@ -78,22 +61,8 @@
     <input type="file" id="accelerometerCSVFileInput" accept=".csv">
   </div>
 
-
   <button id="doneBtn">Done</button>
 </div>
-
-
-<!--<div id="sidebar" class="sidebar hidden">-->
-<!--  <h4>Select Project Mode</h4>-->
-<!--  <label><input type="radio" id="realTime" name="mode" value="Real Time"> Real Time</label><br>-->
-<!--  <label><input type="radio" id="offline" name="mode" value="Offline"> Offline</label><br>-->
-<!--  <h4>Select Sensors</h4>-->
-<!--  <label><input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate</label><br>-->
-<!--  <label><input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer</label><br>-->
-<!--  <button id="doneBtn">Done</button>-->
-<!--</div>-->
-
-
 
 <!-- Main Dashboard for Projects -->
 <div class="dashboard" id="dashboard">

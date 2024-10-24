@@ -1,668 +1,463 @@
-let charts = [];
-let csvData;
-let currentIndex = 0;
-const initialDataPoints = 10; // Number of data points to display at a time
-const movingAverageWindowSize = 5; // Window size for moving average
-let plottingInterval; // Declare plottingInterval
+// dashboard/script.js
 
 document.addEventListener('DOMContentLoaded', () => {
-  let projectCount = 0;  // Initialize project count to track project numbers
-  let projectToDelete = null;  // Variable to store the project to delete
-  let projectNames = {};  // Object to store project names
-  let projects = [];  // Array to store all project details (name, mode, sensors, etc.)
+  // =========================
+  // ======= STATE ===========
+  // =========================
+  const state = {
+    projects: [],
+    selectedMode: null,
+    selectedSensors: [],
+    csvFiles: {},
+    projectToDelete: null,
+    // Sliding window state
+    slidingWindow: {
+      heartRate: {
+        currentIndex: 0,
+        intervalId: null,
+      },
+      accelerometer: {
+        currentIndex: 0,
+        intervalId: null,
+      },
+    },
+  };
 
-  const createProjectBtn = document.getElementById('createProjectBtn');
-  const modal = document.getElementById('myModal');  // Modal for delete confirmation
-  const closeModalBtn = document.querySelector('.modal .close');
-  const confirmDeleteBtn = document.getElementById('confirmDeleteProject');
-  const cancelDeleteBtn = document.getElementById('cancelDeleteProject');
-  const sidebar = document.getElementById('sidebar');
-  const sensorOptions = document.querySelectorAll('input[name="sensor"]');
-  const backToDashboardBtn = document.getElementById('backToDashboard');
-  const heartRateCSVContainer = document.getElementById('heartRateCSVContainer');
-  const accelerometerCSVContainer = document.getElementById('accelerometerCSVContainer');
-  let heartRateCSVFile = null;
-  let accelerometerCSVFile = null;
-  let selectedMode = null;
-  let selectedSensors = [];
+  // =========================
+  // ======= ELEMENTS ========
+  // =========================
+  const elements = {
+    createProjectBtn: document.getElementById('createProjectBtn'),
+    modal: document.getElementById('myModal'),
+    closeModalBtn: document.querySelector('.modal .close'),
+    confirmDeleteBtn: document.getElementById('confirmDeleteProject'),
+    cancelDeleteBtn: document.getElementById('cancelDeleteProject'),
+    sidebar: document.getElementById('sidebar'),
+    sensorOptions: document.querySelectorAll('input[name="sensor"]'),
+    backToDashboardBtn: document.getElementById('backToDashboard'),
+    heartRateCSVContainer: document.getElementById('heartRateCSVContainer'),
+    accelerometerCSVContainer: document.getElementById('accelerometerCSVContainer'),
+    heartRateCSVFileInput: document.getElementById('heartRateCSVFileInput'),
+    accelerometerCSVFileInput: document.getElementById('accelerometerCSVFileInput'),
+    doneBtn: document.getElementById('doneBtn'),
+    projectNameInput: document.getElementById('projectName'),
+    modeSelectors: document.querySelectorAll('input[name="mode"]'),
+    dashboard: document.getElementById('dashboard'),
+    chartContainer: document.getElementById('chartContainer'),
+    backToDashboard: document.getElementById('backToDashboard'),
+  };
 
-  // Initially hide sidebar and disable sensor options
-  sidebar.classList.add('hidden');
-  sensorOptions.forEach(option => option.disabled = true);
-  backToDashboardBtn.classList.add('hidden');
+  // =========================
+  // ======= API CALLS =======
+  // =========================
+  const api = {
+    baseUrl: 'http://localhost:3000/api',
 
-  // Handle showing the sidebar when the "Create New Project" button is clicked
-  createProjectBtn.addEventListener('click', function () {
-    sidebar.classList.remove('hidden');
-    createProjectBtn.classList.add('hidden');
-  });
-
-  // Enable sensors and toggle CSV inputs based on mode and sensor selection
-  const modeSelectors = document.querySelectorAll('input[name="mode"]');
-  modeSelectors.forEach(mode => {
-    mode.addEventListener('change', function () {
-      selectedMode = this.value;
-      if (selectedMode === 'Offline') {
-        heartRateCSVContainer.classList.add('hidden');
-        accelerometerCSVContainer.classList.add('hidden'); // Hide CSV input containers initially
+    getProjects: async () => {
+      try {
+        const response = await fetch(`${api.baseUrl}/projects`);
+        if (!response.ok) throw new Error('Failed to fetch projects.');
+        return await response.json();
+      } catch (error) {
+        console.error(error);
+        alert(error.message);
       }
-      sensorOptions.forEach(option => option.disabled = false);  // Enable sensors once mode is selected
-    });
-  });
+    },
 
-  // Toggle CSV input fields based on selected sensors
-  sensorOptions.forEach(sensor => {
-    sensor.addEventListener('change', function () {
-      if (document.getElementById('heartRate').checked) {
-        heartRateCSVContainer.classList.remove('hidden');  // Show Heart Rate CSV input
+    createProject: async (formData) => {
+      try {
+        const response = await fetch(`${api.baseUrl}/projects`, {
+          method: 'POST',
+          body: formData,
+        });
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.message || 'Failed to create project.');
+        }
+        return await response.json();
+      } catch (error) {
+        console.error(error);
+        alert(error.message);
+      }
+    },
+
+    updateProject: async (projectId, data) => {
+      try {
+        const response = await fetch(`${api.baseUrl}/projects/${projectId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.message || 'Failed to update project.');
+        }
+        return await response.json();
+      } catch (error) {
+        console.error(error);
+        alert(error.message);
+      }
+    },
+
+        deleteProject: async (projectId) => {
+          try {
+            const response = await fetch(`${api.baseUrl}/projects/${projectId}`, {
+              method: 'DELETE',
+            });
+
+            if (!response.ok) {
+              const errorData = await response.json();
+              throw new Error(errorData.message || 'Failed to delete project');
+            }
+
+            return await response.json();
+          } catch (error) {
+            console.error('API delete error:', error);
+            throw error; // Re-throw to be caught in handleDeleteProject
+          }
+        },
+
+
+    fetchProjectData: async (projectId) => {
+      try {
+        const response = await fetch(`${api.baseUrl}/projects/${projectId}/data`);
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.message || 'Failed to fetch project data.');
+        }
+        return await response.json();
+      } catch (error) {
+        console.error(error);
+        alert(error.message);
+      }
+    },
+  };
+
+  // =========================
+  // ======= HELPERS =========
+  // =========================
+
+  /**
+   * Toggles the visibility of an element by adding/removing the 'hidden' class.
+   * @param {HTMLElement} element
+   * @param {boolean} forceShow - If true, adds 'hidden'. If false, removes 'hidden'.
+   */
+
+  const toggleVisibility = (element, forceShow = null) => {
+    if (forceShow === null) {
+      element.classList.toggle('hidden');
+    } else if (forceShow) {
+      element.classList.remove('hidden');
+    } else {
+      element.classList.add('hidden');
+    }
+    console.log(`Element visibility toggled: ${element.id || element.className}, Hidden: ${element.classList.contains('hidden')}`);
+  };
+
+  /**
+   * Clears all child elements from a parent element.
+   * @param {HTMLElement} parent
+   */
+  const clearElement = (parent) => {
+    parent.innerHTML = '';
+  };
+
+  /**
+   * Displays an alert with the given message.
+   * @param {string} message
+   */
+  const showAlert = (message) => {
+    alert(message);
+  };
+
+  /**
+   * Creates a DOM element with specified attributes and children.
+   * @param {string} tag - The HTML tag name.
+   * @param {Object} attributes - Key-value pairs of attributes.
+   * @param  {...any} children - Child nodes or text.
+   * @returns {HTMLElement}
+   */
+  const createElement = (tag, attributes = {}, ...children) => {
+    const element = document.createElement(tag);
+    for (const attr in attributes) {
+      if (attr === 'className') {
+        element.className = attributes[attr];
+      } else if (attr === 'innerHTML') {
+        element.innerHTML = attributes[attr];
       } else {
-        heartRateCSVContainer.classList.add('hidden');  // Hide Heart Rate CSV input
-        heartRateCSVFile = null;  // Reset Heart Rate CSV file if deselected
-      }
-
-      if (document.getElementById('accelerometer').checked) {
-        accelerometerCSVContainer.classList.remove('hidden');  // Show Accelerometer CSV input
-      } else {
-        accelerometerCSVContainer.classList.add('hidden');  // Hide Accelerometer CSV input
-        accelerometerCSVFile = null;  // Reset Accelerometer CSV file if deselected
-      }
-    });
-  });
-
-  // Store selected CSV files for each sensor
-  document.getElementById('heartRateCSVFileInput').addEventListener('change', function (event) {
-    heartRateCSVFile = event.target.files[0];
-  });
-
-  document.getElementById('accelerometerCSVFileInput').addEventListener('change', function (event) {
-    accelerometerCSVFile = event.target.files[0];
-  });
-
-  // When 'Done' button is clicked
-  document.getElementById('doneBtn').addEventListener('click', function () {
-    selectedSensors = [];
-    if (document.getElementById('heartRate').checked) selectedSensors.push('Heart Rate');
-    if (document.getElementById('accelerometer').checked) selectedSensors.push('Accelerometer');
-
-    // Validate if CSV files are provided for selected sensors in Offline mode
-    if (selectedMode === 'Offline') {
-      if (selectedSensors.includes('Heart Rate') && !heartRateCSVFile) {
-        alert('Please select a CSV file for Heart Rate.');
-        return;
-      }
-      if (selectedSensors.includes('Accelerometer') && !accelerometerCSVFile) {
-        alert('Please select a CSV file for Accelerometer.');
-        return;
+        element.setAttribute(attr, attributes[attr]);
       }
     }
-
-    // Validate mode and sensor selection
-    if (!selectedMode || selectedSensors.length === 0) {
-      alert('Please select a mode and at least one sensor.');
-      return;
-    }
-
-    // Create new project tile
-    projectCount++;
-    const projectName = `Project ${projectCount}`;
-    projectNames[projectCount] = projectName;
-
-    projects.push({
-      id: projectCount,
-      name: projectName,
-      mode: selectedMode,
-      sensors: selectedSensors,
-      csvFiles: {
-        heartRateCSVFile: selectedMode === 'Offline' && selectedSensors.includes('Heart Rate') ? heartRateCSVFile : null,
-        accelerometerCSVFile: selectedMode === 'Offline' && selectedSensors.includes('Accelerometer') ? accelerometerCSVFile : null
+    children.forEach(child => {
+      if (typeof child === 'string') {
+        element.appendChild(document.createTextNode(child));
+      } else if (child instanceof HTMLElement) {
+        element.appendChild(child);
       }
     });
+    return element;
+  };
 
-    createProjectTile(selectedMode, selectedSensors, projects[projects.length - 1].csvFiles, projectCount);
+  // =========================
+  // ======= INIT ============
+  // =========================
 
-    // Hide sidebar and reset selections
-    sidebar.classList.add('hidden');
-    createProjectBtn.classList.remove('hidden');
-    selectedMode = null;
-    selectedSensors = [];
-    sensorOptions.forEach(option => option.disabled = true);
-  });
+  /**
+   * Initializes the application by loading projects.
+   */
+  const initializeApp = async () => {
+    await loadProjects();
+  };
 
-  // Function to create a project tile
-  function createProjectTile(mode, sensors, csvFiles, projectNumber) {
-    const dashboard = document.getElementById('dashboard');
-    const projectDiv = document.createElement('div');
-    projectDiv.classList.add('widget');
-    projectDiv.dataset.projectId = projectNumber; // Assign project ID for deletion
+  // =========================
+  // ======= PROJECTS =========
+  // =========================
 
+  /**
+   * Loads projects from the backend and renders them.
+   */
+  const loadProjects = async () => {
+    const projectsData = await api.getProjects();
+    if (projectsData) {
+      state.projects = projectsData;
+      renderProjects();
+    }
+  };
+
+  /**
+   * Renders all projects onto the dashboard.
+   */
+  const renderProjects = () => {
+    clearElement(elements.dashboard);
+    state.projects.forEach(project => {
+      const projectTile = createProjectTile(project);
+      elements.dashboard.appendChild(projectTile);
+    });
+  };
+
+  /**
+   * Creates a project tile element.
+   * @param {Object} project
+   * @returns {HTMLElement}
+   */
+
+
+  const createProjectTile = (project) => {
+    // Create the project div element
+    const projectDiv = createElement('div', { className: 'widget', 'data-project-id': project.id });
+
+    // Set the inner HTML content
     projectDiv.innerHTML = `
-      <img src="second.png" alt="Project ${projectNumber}">
-      <h3>${projectNames[projectNumber]}</h3>
-      <p>Sensors: ${sensors.join(', ')}</p>
-      <div class="widget-menu">
-        <i class="fas fa-ellipsis-v"></i>
-        <div class="widget-options hidden">
-          <div class="widget-option" data-option="view">View</div>
-          <div class="widget-option" data-option="rename">Rename</div>
-          <div class="widget-option" data-option="delete">Delete</div>
-        </div>
+    <img src="second.png" alt="Project ${project.id}">
+    <h3>${project.name}</h3>
+    <p>Mode: <strong>${project.mode}</strong></p>
+    <p>Sensors: ${project.Sensors.map(sensor => sensor.name).join(', ')}</p>
+    <div class="widget-menu">
+      <i class="fas fa-ellipsis-v"></i>
+      <div class="widget-options hidden">
+        <div class="widget-option" data-option="view">View</div>
+        <div class="widget-option" data-option="rename">Rename</div>
+        <div class="widget-option" data-option="delete">Delete</div>
       </div>
-    `;
+    </div>
+  `;
 
-    // Toggle widget options visibility
+    // Add event listener for the menu icon
     const widgetMenuIcon = projectDiv.querySelector('.widget-menu i');
-    widgetMenuIcon.addEventListener('click', function (event) {
-      event.stopPropagation(); // Prevent event bubbling
-      const widgetOptions = projectDiv.querySelector('.widget-options');
+    const widgetOptions = projectDiv.querySelector('.widget-options');
+
+    // Add event listener for the menu icon
+    widgetMenuIcon.addEventListener('click', (event) => {
+      event.stopPropagation();
+      // Hide other open menus
+      document.querySelectorAll('.widget-options.show').forEach(menu => {
+        if (menu !== widgetOptions) {
+          menu.classList.remove('show');
+        }
+      });
       widgetOptions.classList.toggle('show');
     });
 
-    // Handle "View" option
-    projectDiv.querySelector('[data-option="view"]').addEventListener('click', function () {
-      if (sensors.length === 1) {
-        // If only one sensor is selected, plot directly
-        redirectToGraph(sensors[0], mode, csvFiles);
-      } else {
-        // If multiple sensors, display individual sensor tiles
-        displaySensorTiles(sensors, mode, csvFiles);
-        backToDashboardBtn.classList.remove('hidden');  // Show "Back to Dashboard" button
+// Add event listener for option clicks using delegation
+    projectDiv.addEventListener('click', (event) => {
+      const optionElement = event.target.closest('.widget-option');
+      if (optionElement) {
+        const option = optionElement.getAttribute('data-option');
+        console.log('Option clicked:', option, 'Project:', project); // Debug log
+        handleProjectOption(option, project);
+        // Hide the options menu after selection
+        const widgetOptions = optionElement.closest('.widget-options');
+        if (widgetOptions) {
+          widgetOptions.classList.remove('show');
+        }
       }
     });
 
-    // Handle "Rename" option
-    projectDiv.querySelector('[data-option="rename"]').addEventListener('click', function () {
-      renameProject(projectDiv, projectNumber);
-    });
 
-    // Handle "Delete" option with modal confirmation
-    projectDiv.querySelector('[data-option="delete"]').addEventListener('click', function () {
-      projectToDelete = projectDiv;  // Store reference to the project to delete
-      modal.style.display = 'block';  // Show the modal for delete confirmation
-    });
-
-    // Append the new project tile to the dashboard
-    dashboard.appendChild(projectDiv);
-  }
+    return projectDiv;
+  };
 
 
-  function showProjectDetails(project) {
-    const dashboard = document.getElementById('dashboard');
-    dashboard.innerHTML = ''; // Clear the current content
-
-    // Populate the Project 1 screen with details
-    createProjectTile(project.mode, project.sensors, {
-      heartRateCSVFile: project.csvFiles ? project.csvFiles.heartRateCSVFile : null,
-      accelerometerCSVFile: project.csvFiles ? project.csvFiles.accelerometerCSVFile : null
-    }, project.id);
-
-    // Show "Create New Project" button
-    document.getElementById('createProjectBtn').classList.remove('hidden');
-
-    // Hide "Back to Dashboard" button (not needed on Project 1 screen)
-    document.getElementById('backToDashboard').classList.add('hidden');
-  }
-
-  // Function to display sensor tiles
-  function displaySensorTiles(sensors, mode, csvFiles) {
-    const dashboard = document.getElementById('dashboard');
-    dashboard.innerHTML = '';  // Clear the current dashboard content
-
-    // Hide Create Project button when viewing sensor tiles
-    document.getElementById('createProjectBtn').classList.add('hidden');
-
-    document.getElementById('backToDashboard').classList.remove('hidden');
-
-
-    backToDashboardBtn.onclick = function () {
-      showProjectDetails({
-        name: 'Project 1',
-        mode: 'Offline',
-        sensors: ['Heart Rate', 'Accelerometer']
-      });
-    };
-    sensors.forEach(sensor => {
-      const sensorDiv = document.createElement('div');
-      sensorDiv.classList.add('widget');
-      sensorDiv.innerHTML = `
-        <img src="second.png" alt="${sensor}">
-        <h3>${sensor}</h3>
-      `;
-
-      sensorDiv.addEventListener('click', function () {
-        redirectToGraph(sensor, mode, csvFiles);
-      });
-
-      dashboard.appendChild(sensorDiv);
-    });
-
-
-  }
-
-  // Function to redirect to correct graph based on sensor and mode
-  function redirectToGraph(sensor, mode, csvFiles) {
-    if (mode === 'Real Time') {
-      if (sensor === 'Heart Rate') {
-        window.location.href = 'http://192.168.193.21/';  // Example heart rate real-time URL
-      } else if (sensor === 'Accelerometer') {
-        window.location.href = 'http://192.168.193.20/';  // Example accelerometer real-time URL
-      }
-    } else if (mode === 'Offline') {
-      // Show chartContainer and hide dashboard
-      document.getElementById('dashboard').classList.add('hidden');
-      document.getElementById('chartContainer').classList.remove('hidden');
-      document.getElementById('backToDashboard').classList.remove('hidden');
-
-
-      backToDashboardBtn.onclick = function () {
-        displaySensorTiles(['Heart Rate', 'Accelerometer'], 'Offline', {
-          heartRateCSVFile,
-          accelerometerCSVFile
-        });
-      };
-      // Plot the CSV data
-      if (sensor === 'Heart Rate' && csvFiles.heartRateCSVFile) {
-        plotCSVData('Heart Rate', csvFiles.heartRateCSVFile);
-      } else if (sensor === 'Accelerometer' && csvFiles.accelerometerCSVFile) {
-        plotCSVData('Accelerometer', csvFiles.accelerometerCSVFile);
-      } else {
-        alert('No CSV file provided for this sensor!');
-      }
+  /**
+   * Handles actions based on the selected widget option.
+   * @param {string} option - The selected option ('view', 'rename', 'delete').
+   * @param {Object} project - The project object.
+   */
+  const handleProjectOption = (option, project) => {
+    switch (option) {
+      case 'view':
+        viewProject(project);
+        break;
+      case 'rename':
+        renameProject(project);
+        break;
+      case 'delete':
+        confirmDeleteProject(project);
+        break;
+      default:
+        console.warn(`Unknown option: ${option}`);
     }
-  }
+  };
 
-  // Function to plot sensor data from a selected CSV file
-  // function plotCSVData(sensor, csvFile) {
-  //   console.log(`Plotting data for sensor: ${sensor}`);
-  //
-  //   // Reset previous charts and data
-  //   charts.forEach(chart => chart.destroy());
-  //   charts = [];
-  //   currentIndex = 0;
-  //   document.getElementById('chartContainer').innerHTML = '';
-  //
-  //   readCsvFile(csvFile).then(() => {
-  //     let chartTypes = [];
-  //
-  //     // Determine chart types based on sensor
-  //     if (sensor === 'Accelerometer') {
-  //       chartTypes = ['X', 'Y', 'Z'];
-  //     } else if (sensor === 'Heart Rate') {
-  //       chartTypes = ['GSR', 'HR'];
-  //     } else {
-  //       console.error('Unknown sensor type:', sensor);
-  //       return;
-  //     }
-  //
-  //     // Initialize charts for the selected sensor
-  //     initializeCharts(chartTypes, sensor);
-  //
-  //     // Start plotting the data for the selected sensor
-  //     startPlotting(chartTypes, sensor);
-  //
-  //   }).catch(error => {
-  //     console.error('Error reading CSV data:', error);
-  //   });
-  // }
+  /**
+   * Handles viewing a project.
+   * @param {Object} project
+   */
+  const viewProject = (project) => {
+    if (project.mode === 'Real-Time') {
+      openRealTimeGraphs(project);
+    } else if (project.mode === 'Offline') {
+      fetchAndDisplayOfflineData(project);
+    } else {
+      showAlert('Unknown project mode.');
+    }
+  };
 
-
-  // Function to plot sensor data from a selected CSV file
-  function plotCSVData(sensor, csvFile) {
-    console.log(`Plotting data for sensor: ${sensor}`);
-
-    // Reset previous charts and data
-    charts.forEach(chart => chart.destroy());
-    charts = [];
-    currentIndex = 0;
-    document.getElementById('chartContainer').innerHTML = '';
-
-    readCsvFile(csvFile).then(() => {
-      let chartTypes = [];
-
-      // Determine chart types based on sensor
-      if (sensor === 'Accelerometer') {
-        chartTypes = ['X', 'Y', 'Z'];
-      } else if (sensor === 'Heart Rate') {
-        chartTypes = ['GSR', 'HR'];
+  /**
+   * Opens real-time graphs in new tabs based on sensor type.
+   * @param {Object} project
+   */
+  const openRealTimeGraphs = (project) => {
+    project.Sensors.forEach(sensor => {
+      if (sensor.name === 'Heart Rate') {
+        window.open('http://192.168.193.21/', '_blank');
+      } else if (sensor.name === 'Accelerometer') {
+        window.open('http://192.168.193.20/', '_blank');
       } else {
-        console.error('Unknown sensor type:', sensor);
-        return;
+        console.warn(`Unknown sensor type: ${sensor.name}`);
       }
-
-      // Initialize charts for the selected sensor
-      initializeCharts(sensor);  // Ensure charts are initialized before plotting
-
-      // Start plotting the data for the selected sensor
-      startPlotting(chartTypes, sensor);  // Call this after initializing charts
-    }).catch(error => {
-      console.error('Error reading CSV data:', error);
     });
-  }
+  };
 
-  // Function to read the CSV file selected by the user
-  function readCsvFile(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = function (event) {
-        const csvString = event.target.result;
-        // Determine sensor type based on the presence of columns
-        if (file.name.toLowerCase().includes('heart')) {
-          csvData = parseCSV(event.target.result, 'Heart Rate');
-        } else if (file.name.toLowerCase().includes('acc')) {
-          csvData = parseCSV(event.target.result, 'Accelerometer');
+  /**
+   * Fetches offline data from the backend and displays charts.
+   * @param {Object} project
+   */
+  const fetchAndDisplayOfflineData = async (project) => {
+    try {
+      // Show chart container and hide dashboard
+      toggleVisibility(elements.dashboard, false);
+      toggleVisibility(elements.chartContainer, true);
+      toggleVisibility(elements.backToDashboard, true);
+      clearElement(elements.chartContainer);
+
+      // Fetch project data
+      const data = await api.fetchProjectData(project.id);
+      if (!data) throw new Error('No data returned.');
+
+      // Initialize charts based on sensors
+      project.Sensors.forEach(sensor => {
+        if (sensor.name === 'Heart Rate' && data.heartRate) {
+          plotHeartRateData(data.heartRate);
+        } else if (sensor.name === 'Accelerometer' && data.accelerometer) {
+          plotAccelerometerData(data.accelerometer);
         } else {
-          alert('Unable to determine sensor type from file name. Please ensure the file name includes "heart" or "acc".');
-          csvData = [];
-          resolve();
-          return;
+          console.warn(`No data available for sensor: ${sensor.name}`);
+          showAlert(`No data available for sensor: ${sensor.name}`);
         }
-        resolve();
+      });
+
+      // Set back button functionality
+      elements.backToDashboard.onclick = () => {
+        // Clear sliding window intervals
+        clearSlidingWindowIntervals();
+        toggleVisibility(elements.dashboard, true);
+        toggleVisibility(elements.chartContainer, false);
+        toggleVisibility(elements.backToDashboard, false);
       };
-      reader.onerror = function (error) {
-        reject(error);
-      };
-      reader.readAsText(file);
+
+    } catch (error) {
+      console.error(error);
+      showAlert(error.message);
+    }
+  };
+
+  /**
+   * Clears all sliding window intervals to prevent memory leaks.
+   */
+  const clearSlidingWindowIntervals = () => {
+    const { slidingWindow } = state;
+    for (const sensor in slidingWindow) {
+      if (slidingWindow[sensor].intervalId) {
+        clearInterval(slidingWindow[sensor].intervalId);
+        slidingWindow[sensor].intervalId = null;
+        slidingWindow[sensor].currentIndex = 0;
+      }
+    }
+  };
+
+  /**
+   * Plots Heart Rate data using Chart.js with a sliding window of size 10.
+   * @param {Array} data - Array of data objects with GSR and HR.
+   */
+  const plotHeartRateData = (data) => {
+    if (!Array.isArray(data) || data.length === 0) {
+      showAlert('No Heart Rate data to display.');
+      return;
+    }
+
+    // Prepare data
+    const timestamps = data.map(entry => {
+      const time = entry.Actual_Time ? entry.Actual_Time.split(' ')[1] : entry.Timestamp;
+      return time;
     });
-  }
+    const gsr = data.map(entry => parseFloat(entry.GSR) || 0);
+    const hr = data.map(entry => parseFloat(entry.HR) || 0);
 
-  // Function to parse CSV data
-  function parseCSV(csvString, sensor) {
-    const lines = csvString.trim().split('\n');
-    const parsedData = [];
+    // Create chart wrappers
+    const gsrChartWrapper = createElement('div', { className: 'chart-wrapper' });
+    const hrChartWrapper = createElement('div', { className: 'chart-wrapper' });
 
-    for (let i = 1; i < lines.length; i++) { // Start from 1 to skip headers
-      const values = lines[i].split(',');
+    const gsrCanvas = createElement('canvas');
+    const hrCanvas = createElement('canvas');
 
-      // Validate based on sensor type
-      if (sensor === 'Accelerometer') {
-        if (values.length < 5) {
-          console.warn(`Skipping line ${i}: Not enough columns for Accelerometer`);
-          continue;
-        }
-        parsedData.push({
-          timestamp: values[1].trim(),
-          X: parseFloat(values[2].trim()),
-          Y: parseFloat(values[3].trim()),
-          Z: parseFloat(values[4].trim())
-        });
-      } else if (sensor === 'Heart Rate') {
-        if (values.length < 5) {
-          console.warn(`Skipping line ${i}: Not enough columns for Heart Rate`);
-          continue;
-        }
-        parsedData.push({
-          timestamp: values[0].trim(),
-          GSR: parseFloat(values[1].trim()),
-          HR: parseFloat(values[2].trim()),
-          actual_time: values[4].trim()
-        });
-      } else {
-        console.error(`Unknown sensor type: ${sensor}`);
-        return [];
-      }
-    }
+    gsrChartWrapper.appendChild(gsrCanvas);
+    hrChartWrapper.appendChild(hrCanvas);
 
-    console.log('Parsed CSV data:', parsedData);
-    return parsedData;
-  }
+    elements.chartContainer.appendChild(createElement('h2', {}, 'Heart Rate Data'));
+    elements.chartContainer.appendChild(gsrChartWrapper);
+    elements.chartContainer.appendChild(hrChartWrapper);
 
-  // Function to calculate the moving average
-  function calculateMovingAverage(data, windowSize) {
-    let result = [];
-    for (let i = 0; i < data.length; i++) {
-      if (i < windowSize - 1) {
-        result.push(null); // Not enough data points for the moving average
-        continue;
-      }
-      let sum = 0;
-      for (let j = 0; j < windowSize; j++) {
-        sum += data[i - j];
-      }
-      result.push(sum / windowSize);
-    }
-    return result;
-  }
-
-  // Function to initialize the charts
-  // function initializeCharts(chartTypes, sensor) {
-  //   const chartContainer = document.getElementById('chartContainer');
-  //   chartContainer.innerHTML = '';  // Clear existing charts
-  //
-  //   const initialData = csvData.slice(0, initialDataPoints);
-  //   const initialLabels = initialData.map(entry => {
-  //     if (sensor === 'Accelerometer') {
-  //       return entry.timestamp.split(' ')[1];
-  //     } else if (sensor === 'Heart Rate') {
-  //       return entry.actual_time ? formatTime(entry.actual_time.split(' ')[1].split('.')[0]) : 'N/A';
-  //     }
-  //   });
-  //
-  //   chartTypes.forEach(type => {
-  //     const chartWrapper = document.createElement('div');
-  //     chartWrapper.className = 'chart-wrapper';
-  //     const canvas = document.createElement('canvas');
-  //     chartWrapper.appendChild(canvas);
-  //     chartContainer.appendChild(chartWrapper);
-  //
-  //     const ctx = canvas.getContext('2d');
-  //     let initialValues = [];
-  //     let movingAverageData = [];
-  //
-  //     if (sensor === 'Accelerometer') {
-  //       initialValues = initialData.map(entry => entry[type]);
-  //       movingAverageData = calculateMovingAverage(initialValues, movingAverageWindowSize);
-  //     } else if (sensor === 'Heart Rate') {
-  //       initialValues = initialData.map(entry => entry[type]);
-  //       movingAverageData = calculateMovingAverage(initialValues, movingAverageWindowSize);
-  //     }
-  //
-  //     charts.push(createChart(ctx, type, initialLabels, initialValues, movingAverageData));
-  //   });
-  // }
-
-  function initializeCharts(sensor) {
-    const chartContainer = document.getElementById('chartContainer');
-    chartContainer.innerHTML = '';  // Clear existing charts
-
-    if (sensor === 'Accelerometer') {
-      // Initialize Accelerometer chart with X, Y, Z coordinates
-      const initialData = csvData.slice(0, initialDataPoints);
-      const initialLabels = initialData.map(entry => entry.timestamp.split(' ')[1]);
-
-      const xData = initialData.map(entry => entry.X);
-      const yData = initialData.map(entry => entry.Y);
-      const zData = initialData.map(entry => entry.Z);
-
-      const chartWrapper = document.createElement('div');
-      chartWrapper.className = 'chart-wrapper';
-      const canvas = document.createElement('canvas');
-      chartWrapper.appendChild(canvas);
-      chartContainer.appendChild(chartWrapper);
-
-      const ctx = canvas.getContext('2d');
-
-      const chart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: initialLabels,
-          datasets: [
-            {
-              label: 'X Coordinate',
-              data: xData,
-              borderColor: 'rgba(255, 99, 132, 1)',
-              backgroundColor: 'rgba(255, 99, 132, 0.2)',
-              fill: false,
-              borderWidth: 2
-            },
-            {
-              label: 'Y Coordinate',
-              data: yData,
-              borderColor: 'rgba(54, 162, 235, 1)',
-              backgroundColor: 'rgba(54, 162, 235, 0.2)',
-              fill: false,
-              borderWidth: 2
-            },
-            {
-              label: 'Z Coordinate',
-              data: zData,
-              borderColor: 'rgba(75, 192, 192, 1)',
-              backgroundColor: 'rgba(75, 192, 192, 0.2)',
-              fill: false,
-              borderWidth: 2
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: {
-              display: true,
-              title: { display: true, text: 'Time' }
-            },
-            y: {
-              display: true,
-              title: { display: true, text: 'Coordinate Value' }
-            }
-          },
-          plugins: {
-            legend: { display: true, position: 'top' }
-          }
-        }
-      });
-
-      charts.push(chart);  // Ensure the chart is pushed into the array
-    } else if (sensor === 'Heart Rate') {
-      // Initialize two charts for GSR and HR
-      const initialData = csvData.slice(0, initialDataPoints);
-      const initialLabels = initialData.map(entry => entry.timestamp.split(' ')[1]);
-
-      // GSR chart
-      const chartWrapperGSR = document.createElement('div');
-      chartWrapperGSR.className = 'chart-wrapper';
-      const canvasGSR = document.createElement('canvas');
-      chartWrapperGSR.appendChild(canvasGSR);
-      chartContainer.appendChild(chartWrapperGSR);
-
-      const ctxGSR = canvasGSR.getContext('2d');
-
-      const gsrData = initialData.map(entry => entry.GSR);
-
-      const gsrChart = new Chart(ctxGSR, {
-        type: 'line',
-        data: {
-          labels: initialLabels,
-          datasets: [
-            {
-              label: 'GSR',
-              data: gsrData,
-              borderColor: 'rgba(255, 99, 132, 1)',
-              backgroundColor: 'rgba(255, 99, 132, 0.2)',
-              fill: false,
-              borderWidth: 2
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: {
-              display: true,
-              title: { display: true, text: 'Time' }
-            },
-            y: {
-              display: true,
-              title: { display: true, text: 'GSR' }
-            }
-          },
-          plugins: {
-            legend: { display: true, position: 'top' }
-          }
-        }
-      });
-
-      charts.push(gsrChart);  // Ensure the GSR chart is pushed into the array
-
-      // HR chart
-      const chartWrapperHR = document.createElement('div');
-      chartWrapperHR.className = 'chart-wrapper';
-      const canvasHR = document.createElement('canvas');
-      chartWrapperHR.appendChild(canvasHR);
-      chartContainer.appendChild(chartWrapperHR);
-
-      const ctxHR = canvasHR.getContext('2d');
-
-      const hrData = initialData.map(entry => entry.HR);
-
-      const hrChart = new Chart(ctxHR, {
-        type: 'line',
-        data: {
-          labels: initialLabels,
-          datasets: [
-            {
-              label: 'Heart Rate',
-              data: hrData,
-              borderColor: 'rgba(54, 162, 235, 1)',
-              backgroundColor: 'rgba(54, 162, 235, 0.2)',
-              fill: false,
-              borderWidth: 2
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: {
-              display: true,
-              title: { display: true, text: 'Time' }
-            },
-            y: {
-              display: true,
-              title: { display: true, text: 'Heart Rate' }
-            }
-          },
-          plugins: {
-            legend: { display: true, position: 'top' }
-          }
-        }
-      });
-
-      charts.push(hrChart);  // Ensure the HR chart is pushed into the array
-    }
-  }
-
-
-
-  // Helper function to format time (e.g., from "14:31:29" to "14:31")
-  function formatTime(timeStr) {
-    return timeStr.slice(0, 8); // Extract "HH:MM"
-  }
-
-  // Function to create a new chart
-  function createChart(ctx, label, labels, data, movingAverageData) {
-    return new Chart(ctx, {
+    // Initialize charts
+    const gsrChart = new Chart(gsrCanvas.getContext('2d'), {
       type: 'line',
       data: {
-        labels: labels,
+        labels: timestamps.slice(0, 10),
         datasets: [{
-          label: label,
-          data: data,
-          borderColor: 'rgba(75, 192, 192, 1)',
-          backgroundColor: 'rgba(75, 192, 192, 0.2)',
-          borderWidth: 1
-        },
-          {
-            label: `${label} Moving Average`,
-            data: movingAverageData,
-            borderColor: 'rgba(255, 165, 0, 1)',
-            backgroundColor: 'rgba(255, 165, 0, 0.2)',
-            borderWidth: 1
-          }]
+          label: 'GSR',
+          data: gsr.slice(0, 10),
+          borderColor: 'rgba(255, 99, 132, 1)',
+          backgroundColor: 'rgba(255, 99, 132, 0.2)',
+          fill: false,
+          borderWidth: 2
+        }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false, // Disable animations for smoother updates
         scales: {
           x: {
             display: true,
@@ -670,7 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
           },
           y: {
             display: true,
-            title: { display: true, text: label }
+            title: { display: true, text: 'GSR' }
           }
         },
         plugins: {
@@ -678,187 +473,600 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     });
-  }
 
-  // Start plotting the data every 1 second
-  function startPlotting(chartTypes, sensor) {
-    plottingInterval = setInterval(() => plotData(chartTypes, sensor), 1000);
-  }
-
-  // Function to plot data
-  // function plotData(chartTypes, sensor) {
-  //   if (currentIndex < csvData.length) {
-  //     const entry = csvData[currentIndex];
-  //     const time = sensor === 'Heart Rate'
-  //         ? (entry.actual_time ? formatTime(entry.actual_time.split(' ')[1].split('.')[0]) : 'N/A')
-  //         : (entry.timestamp ? entry.timestamp.split(' ')[1] : 'N/A');
-  //
-  //     chartTypes.forEach((type, index) => {
-  //       let value;
-  //       if (sensor === 'Accelerometer') {
-  //         value = entry[type];
-  //       } else if (sensor === 'Heart Rate') {
-  //         value = entry[type];
-  //       }
-  //
-  //       if (isNaN(value)) {
-  //         console.error(`Invalid ${type} value at index ${currentIndex}:`, entry);
-  //       } else {
-  //         const currentData = charts[index].data.datasets[0].data;
-  //         const movingAverage = calculateMovingAverage([...currentData, value], movingAverageWindowSize).slice(-1)[0];
-  //         updateChartData(charts[index], time, value, movingAverage);
-  //       }
-  //     });
-  //
-  //     console.log(`Data point ${currentIndex}:`, entry);
-  //     currentIndex++;
-  //   } else {
-  //     console.log('No more data to plot.');
-  //     clearInterval(plottingInterval);
-  //   }
-  // }
-
-  function plotData(chartTypes, sensor) {
-    if (currentIndex < csvData.length) {
-      const entry = csvData[currentIndex];
-      let time;
-
-      if (sensor === 'Heart Rate') {
-        // Extract time from 'actual_time' field
-        time = entry.actual_time ? formatTime(entry.actual_time.split(' ')[1].split('.')[0]) : 'N/A';
-      } else {
-        // Extract time from 'timestamp' field for Accelerometer
-        time = entry.timestamp ? entry.timestamp.split(' ')[1] : 'N/A';
+    const hrChart = new Chart(hrCanvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: timestamps.slice(0, 10),
+        datasets: [{
+          label: 'Heart Rate',
+          data: hr.slice(0, 10),
+          borderColor: 'rgba(54, 162, 235, 1)',
+          backgroundColor: 'rgba(54, 162, 235, 0.2)',
+          fill: false,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false, // Disable animations for smoother updates
+        scales: {
+          x: {
+            display: true,
+            title: { display: true, text: 'Time' }
+          },
+          y: {
+            display: true,
+            title: { display: true, text: 'Heart Rate' }
+          }
+        },
+        plugins: {
+          legend: { display: true, position: 'top' }
+        }
       }
+    });
 
-      if (sensor === 'Accelerometer') {
-        const chart = charts[0]; // Ensure the first chart exists for accelerometer
-        if (!chart) {
-          console.error('Accelerometer chart not found');
-          return;
-        }
+    // Initialize sliding window state
+    state.slidingWindow.heartRate = {
+      currentIndex: 0,
+      intervalId: null,
+      data: { timestamps, gsr, hr },
+      charts: { gsrChart, hrChart }
+    };
 
-        if (chart.data.labels.length >= initialDataPoints) {
-          chart.data.labels.shift();
-          chart.data.datasets.forEach((dataset) => dataset.data.shift());
-        }
+    // Start sliding window updates
+    state.slidingWindow.heartRate.intervalId = setInterval(() => {
+      updateHeartRateCharts();
+    }, 1000); // Update every second
+  };
 
-        chart.data.labels.push(time); // Add new time label
-        chartTypes.forEach((type, index) => {
-          let value;
-          if (type === 'X') value = entry.X;
-          if (type === 'Y') value = entry.Y;
-          if (type === 'Z') value = entry.Z;
-          chart.data.datasets[index].data.push(value);
-        });
+  /**
+   * Updates the Heart Rate charts based on the sliding window.
+   */
+  const updateHeartRateCharts = () => {
+    const sliding = state.slidingWindow.heartRate;
+    const windowSize = 10;
+    const totalDataPoints = sliding.data.gsr.length;
 
-        chart.update(); // Refresh the chart
+    // Calculate new window start and end indices
+    const start = sliding.currentIndex;
+    let end = start + windowSize;
 
-      } else if (sensor === 'Heart Rate') {
-        const chartGSR = charts[0]; // GSR chart
-        const chartHR = charts[1];  // HR chart
-        if (!chartGSR || !chartHR) {
-          console.error('Heart Rate charts not found');
-          return;
-        }
-
-        // Update GSR Chart
-        if (chartGSR.data.labels.length >= initialDataPoints) {
-          chartGSR.data.labels.shift();
-          chartGSR.data.datasets[0].data.shift();
-        }
-        chartGSR.data.labels.push(time);
-        chartGSR.data.datasets[0].data.push(entry.GSR);
-        chartGSR.update();
-
-        // Update HR Chart
-        if (chartHR.data.labels.length >= initialDataPoints) {
-          chartHR.data.labels.shift();
-          chartHR.data.datasets[0].data.shift();
-        }
-        chartHR.data.labels.push(time);
-        chartHR.data.datasets[0].data.push(entry.HR);
-        chartHR.update();
-      }
-
-      currentIndex++;
+    // Loop back to the start if we've reached the end
+    if (end > totalDataPoints) {
+      end = totalDataPoints;
+      sliding.currentIndex = 0; // Reset for next cycle
     } else {
-      console.log('No more data to plot.');
-      clearInterval(plottingInterval);
+      sliding.currentIndex += 1; // Move the window forward by one
     }
-  }
 
+    // Slice the data and labels for the current window
+    const windowLabels = sliding.data.timestamps.slice(start, end);
+    const windowGsr = sliding.data.gsr.slice(start, end);
+    const windowHr = sliding.data.hr.slice(start, end);
 
+    // Update GSR Chart
+    sliding.charts.gsrChart.data.labels = windowLabels;
+    sliding.charts.gsrChart.data.datasets[0].data = windowGsr;
+    sliding.charts.gsrChart.update();
 
+    // Update Heart Rate Chart
+    sliding.charts.hrChart.data.labels = windowLabels;
+    sliding.charts.hrChart.data.datasets[0].data = windowHr;
+    sliding.charts.hrChart.update();
+  };
 
-  // Function to update chart data
-  function updateChartData(chart, label, value, movingAverageValue) {
-    if (chart.data.labels.length >= initialDataPoints) {
-      chart.data.labels.shift();
-      chart.data.datasets[0].data.shift();
-      chart.data.datasets[1].data.shift();
+  /**
+   * Plots Accelerometer data using Chart.js with a sliding window of size 10.
+   * @param {Array} data - Array of data objects with X, Y, Z.
+   */
+  const plotAccelerometerData = (data) => {
+    if (!Array.isArray(data) || data.length === 0) {
+      showAlert('No Accelerometer data to display.');
+      return;
     }
-    chart.data.labels.push(label);
-    chart.data.datasets[0].data.push(value);
-    chart.data.datasets[1].data.push(movingAverageValue);
-    chart.update();
 
-    console.log(`${chart.canvas.id} data:`, chart.data.datasets[0].data);
-  }
+    // Prepare data
+    const timestamps = data.map(entry => {
+      const time = entry.Date ? entry.Date.split(' ')[1] : entry.Timestamp;
+      return time;
+    });
+    const x = data.map(entry => parseFloat(entry.X) || 0);
+    const y = data.map(entry => parseFloat(entry.Y) || 0);
+    const z = data.map(entry => parseFloat(entry.Z) || 0);
 
-  // Function to rename a project
-  function renameProject(projectDiv, projectNumber) {
-    const newName = prompt('Enter the new project name:', projectNames[projectNumber] || `Project ${projectNumber}`);
+    // Create chart wrappers
+    const xChartWrapper = createElement('div', { className: 'chart-wrapper' });
+    const yChartWrapper = createElement('div', { className: 'chart-wrapper' });
+    const zChartWrapper = createElement('div', { className: 'chart-wrapper' });
+
+    const xCanvas = createElement('canvas');
+    const yCanvas = createElement('canvas');
+    const zCanvas = createElement('canvas');
+
+    xChartWrapper.appendChild(xCanvas);
+    yChartWrapper.appendChild(yCanvas);
+    zChartWrapper.appendChild(zCanvas);
+
+    elements.chartContainer.appendChild(createElement('h2', {}, 'Accelerometer Data'));
+    elements.chartContainer.appendChild(xChartWrapper);
+    elements.chartContainer.appendChild(yChartWrapper);
+    elements.chartContainer.appendChild(zChartWrapper);
+
+    // Initialize charts
+    const xChart = new Chart(xCanvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: timestamps.slice(0, 10),
+        datasets: [{
+          label: 'X Coordinate',
+          data: x.slice(0, 10),
+          borderColor: 'rgba(255, 99, 132, 1)',
+          backgroundColor: 'rgba(255, 99, 132, 0.2)',
+          fill: false,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false, // Disable animations for smoother updates
+        scales: {
+          x: {
+            display: true,
+            title: { display: true, text: 'Time' }
+          },
+          y: {
+            display: true,
+            title: { display: true, text: 'X Coordinate' }
+          }
+        },
+        plugins: {
+          legend: { display: true, position: 'top' }
+        }
+      }
+    });
+
+    const yChart = new Chart(yCanvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: timestamps.slice(0, 10),
+        datasets: [{
+          label: 'Y Coordinate',
+          data: y.slice(0, 10),
+          borderColor: 'rgba(54, 162, 235, 1)',
+          backgroundColor: 'rgba(54, 162, 235, 0.2)',
+          fill: false,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false, // Disable animations for smoother updates
+        scales: {
+          x: {
+            display: true,
+            title: { display: true, text: 'Time' }
+          },
+          y: {
+            display: true,
+            title: { display: true, text: 'Y Coordinate' }
+          }
+        },
+        plugins: {
+          legend: { display: true, position: 'top' }
+        }
+      }
+    });
+
+    const zChart = new Chart(zCanvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: timestamps.slice(0, 10),
+        datasets: [{
+          label: 'Z Coordinate',
+          data: z.slice(0, 10),
+          borderColor: 'rgba(75, 192, 192, 1)',
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
+          fill: false,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false, // Disable animations for smoother updates
+        scales: {
+          x: {
+            display: true,
+            title: { display: true, text: 'Time' }
+          },
+          y: {
+            display: true,
+            title: { display: true, text: 'Z Coordinate' }
+          }
+        },
+        plugins: {
+          legend: { display: true, position: 'top' }
+        }
+      }
+    });
+
+    // Initialize sliding window state
+    state.slidingWindow.accelerometer = {
+      currentIndex: 0,
+      intervalId: null,
+      data: { timestamps, x, y, z },
+      charts: { xChart, yChart, zChart }
+    };
+
+    // Start sliding window updates
+    state.slidingWindow.accelerometer.intervalId = setInterval(() => {
+      updateAccelerometerCharts();
+    }, 1000); // Update every second
+  };
+
+  /**
+   * Updates the Accelerometer charts based on the sliding window.
+   */
+  const updateAccelerometerCharts = () => {
+    const sliding = state.slidingWindow.accelerometer;
+    const windowSize = 10;
+    const totalDataPoints = sliding.data.x.length;
+
+    // Calculate new window start and end indices
+    const start = sliding.currentIndex;
+    let end = start + windowSize;
+
+    // Loop back to the start if we've reached the end
+    if (end > totalDataPoints) {
+      end = totalDataPoints;
+      sliding.currentIndex = 0; // Reset for next cycle
+    } else {
+      sliding.currentIndex += 1; // Move the window forward by one
+    }
+
+    // Slice the data and labels for the current window
+    const windowLabels = sliding.data.timestamps.slice(start, end);
+    const windowX = sliding.data.x.slice(start, end);
+    const windowY = sliding.data.y.slice(start, end);
+    const windowZ = sliding.data.z.slice(start, end);
+
+    // Update X Coordinate Chart
+    sliding.charts.xChart.data.labels = windowLabels;
+    sliding.charts.xChart.data.datasets[0].data = windowX;
+    sliding.charts.xChart.update();
+
+    // Update Y Coordinate Chart
+    sliding.charts.yChart.data.labels = windowLabels;
+    sliding.charts.yChart.data.datasets[0].data = windowY;
+    sliding.charts.yChart.update();
+
+    // Update Z Coordinate Chart
+    sliding.charts.zChart.data.labels = windowLabels;
+    sliding.charts.zChart.data.datasets[0].data = windowZ;
+    sliding.charts.zChart.update();
+  };
+
+  // =========================
+  // ======= RENAMING =========
+  // =========================
+
+  /**
+   * Handles renaming a project.
+   * @param {Object} project - The project object.
+   */
+  const renameProject = (project) => {
+    const newName = prompt('Enter the new project name:', project.name);
     if (newName && newName.trim() !== '') {
-      projectNames[projectNumber] = newName;  // Store the new name
-      projectDiv.querySelector('h3').textContent = newName;  // Update the project tile title
+      api.updateProject(project.id, { name: newName.trim() })
+          .then(responseData => {
+            if (responseData && responseData.project) {
+              // Update local state
+              const projectIndex = state.projects.findIndex(p => p.id === project.id);
+              if (projectIndex !== -1) {
+                state.projects[projectIndex].name = responseData.project.name;
+              }
+              // Update UI
+              const projectTile = document.querySelector(`[data-project-id="${project.id}"]`);
+              if (projectTile) {
+                projectTile.querySelector('h3').textContent = responseData.project.name;
+              }
+              showAlert('Project renamed successfully.');
+            }
+          })
+          .catch(error => {
+            console.error('Error renaming project:', error);
+            showAlert('Error renaming project: ' + (error.message || 'Unknown error'));
+          });
+    } else {
+      showAlert('Project name cannot be empty.');
     }
+  };
+
+  // =========================
+  // ======= DELETING =========
+  // =========================
+
+  /**
+   * Prompts the user to confirm project deletion.
+   * @param {Object} project - The project object.
+   */
+  const confirmDeleteProject = (project) => {
+    console.log('Confirming delete for project:', project);
+    if (!project || !project.id) {
+      console.error('Invalid project object:', project);
+      return;
+    }
+    state.projectToDelete = project;
+    const modal = document.getElementById('myModal');
+    if (!modal) {
+      console.error('Modal element not found');
+      return;
+    }
+    modal.classList.remove('hidden');
+  };
+
+  /**
+   * Handles the deletion of a project after confirmation.
+   */
+  // dashboard/script.js
+
+  /**
+   * Handles the deletion of a project after confirmation.
+   */
+  const handleDeleteProject = async () => {
+    const project = state.projectToDelete;
+    if (!project || !project.id) {
+      console.error('No valid project selected for deletion');
+      return;
+    }
+
+    try {
+      const response = await api.deleteProject(project.id);
+
+      if (response && response.message) {
+        // Update local state
+        state.projects = state.projects.filter(p => p.id !== project.id);
+
+        // Remove the project tile from the UI
+        const projectTile = document.querySelector(`[data-project-id="${project.id}"]`);
+        if (projectTile) {
+          projectTile.remove();
+        } else {
+          console.warn('Project tile not found in DOM');
+        }
+
+        // Close the modal
+        toggleVisibility(elements.modal, false);
+
+        // Show success message
+        showAlert(response.message);
+      } else {
+        showAlert('An unexpected error occurred.');
+      }
+    } catch (error) {
+      console.error('Delete project error:', error);
+      showAlert('Error deleting project: ' + (error.message || 'Unknown error'));
+    } finally {
+      // Clean up
+      state.projectToDelete = null;
+    }
+  };
+
+
+
+
+
+  // =========================
+  // ======= MODAL ============
+  // =========================
+
+  // Close Modal on 'X' Click
+  elements.closeModalBtn.addEventListener('click', () => {
+    toggleVisibility(elements.modal);
+    state.projectToDelete = null;
+  });
+
+  // Close Modal on 'Cancel' Click
+  elements.cancelDeleteBtn.addEventListener('click', () => {
+    toggleVisibility(elements.modal);
+    state.projectToDelete = null;
+  });
+
+  // Confirm Deletion
+
+
+// Add a debug log to verify the button is correctly selected
+  console.log('Confirm Delete Button:', elements.confirmDeleteBtn);
+
+  if (elements.confirmDeleteBtn) {
+    if (!elements.confirmDeleteBtn.dataset.listenerAttached) {
+      elements.confirmDeleteBtn.addEventListener('click', handleDeleteProject);
+      elements.confirmDeleteBtn.dataset.listenerAttached = 'true';
+    }
+  } else {
+    console.error('Confirm Delete Button not found!');
   }
 
-  // Modal functionality
-  closeModalBtn.addEventListener('click', function () {
-    modal.style.display = 'none';
-  });
 
-  cancelDeleteBtn.addEventListener('click', function () {
-    modal.style.display = 'none';
-  });
+  // =========================
+  // ======= CREATE PROJECT ===
+  // =========================
 
-  confirmDeleteBtn.addEventListener('click', function () {
-    if (projectToDelete) {
-      // Find the project in the projects array and remove it
-      const projectId = parseInt(projectToDelete.dataset.projectId, 10);
-      projects = projects.filter(project => project.id !== projectId);
+  /**
+   * Handles the creation of a new project.
+   */
+  const handleCreateProject = () => {
+    const projectName = elements.projectNameInput.value.trim();
 
-      // Remove the project tile from the DOM
-      projectToDelete.remove();
-
-      // Reset the variable
-      projectToDelete = null;
+    // Validations
+    if (!projectName) {
+      showAlert('Please enter a project name.');
+      return;
     }
 
-    // Hide the modal
-    modal.style.display = 'none';
+    if (!state.selectedMode) {
+      showAlert('Please select a project mode.');
+      return;
+    }
 
-    // Refresh the dashboard to update the displayed projects
-    showDashboard();
+    if (state.selectedSensors.length === 0) {
+      showAlert('Please select at least one sensor.');
+      return;
+    }
+
+    if (state.selectedMode === 'Offline') {
+      for (const sensor of state.selectedSensors) {
+        if (!state.csvFiles[sensor]) {
+          showAlert(`Please upload a CSV file for ${sensor}.`);
+          return;
+        }
+      }
+    }
+
+    // Prepare form data
+    const formData = new FormData();
+    formData.append('name', projectName);
+    formData.append('mode', state.selectedMode);
+    formData.append('sensors', JSON.stringify(state.selectedSensors));
+
+    if (state.selectedMode === 'Offline') {
+      state.selectedSensors.forEach(sensor => {
+        if (state.csvFiles[sensor]) {
+          formData.append('csvFiles', state.csvFiles[sensor]);
+        }
+      });
+    }
+
+
+    // Send API request
+    api.createProject(formData)
+        .then(responseData => {
+          if (responseData && responseData.project) {
+            state.projects.push(responseData.project);
+            renderProjects();
+            showAlert('Project created successfully.');
+            resetCreateProjectForm();
+          }
+        })
+        .catch(error => {
+          console.error('Error creating project:', error);
+          showAlert('Error creating project: ' + (error.message || 'Unknown error'));
+        });
+  };
+
+  /**
+   * Resets the project creation form and hides the sidebar.
+   */
+  const resetCreateProjectForm = () => {
+    elements.sidebar.classList.add('hidden');
+    elements.createProjectBtn.classList.remove('hidden');
+
+    elements.projectNameInput.value = '';
+    state.selectedMode = null;
+    state.selectedSensors = [];
+    state.csvFiles = {};
+
+    elements.modeSelectors.forEach(mode => {
+      mode.checked = false;
+    });
+
+    elements.sensorOptions.forEach(sensor => {
+      sensor.checked = false;
+      sensor.disabled = true;
+    });
+
+    toggleVisibility(elements.heartRateCSVContainer, false);
+    toggleVisibility(elements.accelerometerCSVContainer, false);
+  };
+
+  // =========================
+  // ======= EVENT LISTENERS ===
+  // =========================
+
+  // Create Project Button Click
+  elements.createProjectBtn.addEventListener('click', () => {
+    elements.sidebar.classList.remove('hidden');
+    elements.createProjectBtn.classList.add('hidden');
   });
 
-  // Handle Back to Dashboard button click
-  backToDashboardBtn.addEventListener('click', function () {
-    showDashboard();  // Return to the main dashboard when clicked
+  // Mode Selection Change
+  elements.modeSelectors.forEach(mode => {
+    mode.addEventListener('change', (event) => {
+      state.selectedMode = event.target.value;
+      toggleVisibility(elements.heartRateCSVContainer, state.selectedMode === 'Offline' && document.getElementById('heartRate').checked);
+      toggleVisibility(elements.accelerometerCSVContainer, state.selectedMode === 'Offline' && document.getElementById('accelerometer').checked);
+    });
   });
 
-  // Function to return to the dashboard view
-  function showDashboard() {
-    document.getElementById('dashboard').classList.remove('hidden');
-    document.getElementById('chartContainer').classList.add('hidden');
-    document.getElementById('backToDashboard').classList.add('hidden');
-    document.getElementById('chartContainer').innerHTML = '';  // Clear previous charts
-    charts = [];  // Reset charts array
-    currentIndex = 0;  // Reset data index
-    clearInterval(plottingInterval); // Ensure the interval is cleared
+  // Sensor Selection Change
+  elements.sensorOptions.forEach(sensor => {
+    sensor.addEventListener('change', (event) => {
+      const sensorName = event.target.value;
+      if (event.target.checked) {
+        state.selectedSensors.push(sensorName);
+        if (state.selectedMode === 'Offline') {
+          toggleVisibility(
+              sensorName === 'Heart Rate' ? elements.heartRateCSVContainer : elements.accelerometerCSVContainer,
+              true
+          );
+        }
+      } else {
+        state.selectedSensors = state.selectedSensors.filter(s => s !== sensorName);
+        if (state.selectedMode === 'Offline') {
+          toggleVisibility(
+              sensorName === 'Heart Rate' ? elements.heartRateCSVContainer : elements.accelerometerCSVContainer,
+              false
+          );
+          delete state.csvFiles[sensorName];
+          const fileInput = sensorName === 'Heart Rate' ? elements.heartRateCSVFileInput : elements.accelerometerCSVFileInput;
+          fileInput.value = '';
+        }
+      }
+    });
+  });
 
-    document.getElementById('createProjectBtn').classList.remove('hidden');
-  }
+  // CSV File Inputs Change
+  elements.heartRateCSVFileInput.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      state.csvFiles['Heart Rate'] = file;
+    } else {
+      delete state.csvFiles['Heart Rate'];
+    }
+  });
+
+  elements.accelerometerCSVFileInput.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      state.csvFiles['Accelerometer'] = file;
+    } else {
+      delete state.csvFiles['Accelerometer'];
+    }
+  });
+
+  // Done Button Click
+  elements.doneBtn.addEventListener('click', handleCreateProject);
+
+  // =========================
+  // ======= CHARTS ==========
+  // =========================
+
+  /**
+   * Updates a Chart.js chart to show the next set of data points in the sliding window.
+   * @param {Chart} chart - The Chart.js instance to update.
+   * @param {Array} labels - The array of labels (timestamps).
+   * @param {Array} data - The array of data points.
+   * @param {Object} state - The chart's state object containing currentIndex.
+   */
+  // (This function is no longer needed as sliding window updates are handled separately)
+
+  // =========================
+  // ======= RUN INIT ========
+  // =========================
+
+  initializeApp();
 });
