@@ -1,10 +1,11 @@
-/*!* styles.css *!*/
 
-/*body {*/
-/*  font-family: 'Roboto', Arial, sans-serif; !* Modern, clean font *!*/
+/*body, html {*/
+/*  height: 100%;*/
 /*  margin: 0;*/
-/*  padding: 20px;*/
-/*  background-color: #f5f5f5;  !* Subtle background color *!*/
+/*  padding: 0;*/
+/*  overflow: hidden; !* Prevent overall page scrolling *!*/
+/*  font-family: 'Roboto', Arial, sans-serif; !* Modern, clean font *!*/
+/*  background-color: #f5f5f5; !* Subtle background color *!*/
 /*}*/
 
 /*h1, h3 {*/
@@ -19,32 +20,35 @@
 /*.header-content {*/
 /*  display: flex;*/
 /*  align-items: center;*/
-/*  justify-content: center; !* This centers the content horizontally *!*/
-/*  gap: 20px; !* Add space between the logo and the text *!*/
+/*  justify-content: center; !* Center content horizontally *!*/
+/*  gap: 20px; !* Space between logo and text *!*/
 /*}*/
 
-/*!* Style for the logo *!*/
-/*.logo {*/
-/*  height: 60px; !* Adjust the height of the logo as per your needs *!*/
-/*  width: auto; !* Maintain the aspect ratio *!*/
-/*}*/
-
-/*!* Header Styles *!*/
+/*!* =========================*/
+/*   Header Styles*/
+/*========================= *!*/
 /*header {*/
-/*  background-color: #fff; !* Keep the background white *!*/
-/*  color: #333;  !* Darker text for contrast *!*/
+/*  background-color: #fff; !* White background *!*/
+/*  color: #333; !* Dark text for contrast *!*/
 /*  padding: 20px;*/
 /*  text-align: center;*/
 /*  margin-bottom: 20px;*/
-/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); !* Adds a soft shadow for elevation *!*/
-/*  border-radius: 8px; !* Slight rounding of the corners *!*/
+/*  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); !* Soft shadow for elevation *!*/
+/*  border-radius: 8px; !* Slight corner rounding *!*/
 /*  position: relative;*/
 /*  z-index: 10;*/
 /*  max-width: 1200px;*/
-/*  margin: 0 auto; !* Centering the header *!*/
+/*  margin: 0 auto; !* Center the header *!*/
 /*}*/
 
-/*!* Create Project Button *!*/
+/*.logo {*/
+/*  height: 60px; !* Adjust logo height as needed *!*/
+/*  width: auto; !* Maintain aspect ratio *!*/
+/*}*/
+
+/*!* =========================*/
+/*   Create Project Button*/
+/*========================= *!*/
 /*button#createProjectBtn {*/
 /*  background-color: #28a745; !* Green background *!*/
 /*  color: white;*/
@@ -54,7 +58,7 @@
 /*  font-size: 16px;*/
 /*  border-radius: 25px;*/
 /*  transition: transform 0.3s ease, box-shadow 0.3s ease;*/
-/*  position: fixed; !* Fixed positioning for better visibility *!*/
+/*  position: fixed; !* Fixed positioning *!*/
 /*  bottom: 20px;*/
 /*  right: 20px;*/
 /*  z-index: 20;*/
@@ -65,25 +69,25 @@
 /*  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);*/
 /*}*/
 
-
-/*!* Modal Styles *!*/
+/*!* =========================*/
+/*   Modal Styles*/
+/*========================= *!*/
 /*.modal {*/
 /*  position: fixed; !* Stay in place *!*/
-/*  z-index: 1000; !* Sits above other content *!*/
+/*  z-index: 1000; !* Sit above other content *!*/
 /*  left: 0;*/
 /*  top: 0;*/
 /*  width: 100%; !* Full width *!*/
 /*  height: 100%; !* Full height *!*/
-/*  overflow: auto; !* Enable scroll if needed *!*/
-/*  background-color: rgba(0, 0, 0, 0.5); !* Black background with transparency *!*/
-/*  display: block; !* Ensure modal can be displayed *!*/
+/*  overflow: hidden; !* Disable scrolling within modal *!*/
+/*  background-color: rgba(0,0,0,0.5); !* Black background with transparency *!*/
+/*  display: none; !* Hidden by default *!*/
 /*}*/
 
 /*.modal.hidden {*/
 /*  display: none;*/
 /*}*/
 
-/*!* Existing .modal-content styles remain unchanged *!*/
 /*.modal-content {*/
 /*  background-color: white;*/
 /*  margin: 15% auto; !* 15% from the top and centered *!*/
@@ -95,19 +99,6 @@
 /*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);*/
 /*}*/
 
-
-/*.modal-content {*/
-/*  background-color: white;*/
-/*  margin: 15% auto; !* 15% from the top and centered *!*/
-/*  padding: 20px;*/
-/*  border: 1px solid #888;*/
-/*  width: 90%; !* Responsive width *!*/
-/*  max-width: 500px; !* Limit the width of the modal *!*/
-/*  border-radius: 10px;*/
-/*  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);*/
-/*}*/
-
-/*!* Modal Close Button *!*/
 /*.close {*/
 /*  color: #aaa;*/
 /*  float: right;*/
@@ -122,22 +113,24 @@
 /*  text-decoration: none;*/
 /*}*/
 
-/*!* Sidebar Styles *!*/
+/*!* =========================*/
+/*   Sidebar Styles*/
+/*========================= *!*/
 /*.sidebar {*/
 /*  position: fixed;*/
 /*  top: 0;*/
-/*  right: 0; !* Changed to right for better UX *!*/
+/*  right: 0; !* Positioned to the right *!*/
 /*  width: 300px;*/
 /*  height: 100%;*/
-/*  background-color: #f0f0f0; !* Light grey background color *!*/
-/*  color: #333; !* Darker text for better readability *!*/
+/*  background-color: #f0f0f0; !* Light grey background *!*/
+/*  color: #333; !* Darker text *!*/
 /*  padding: 20px;*/
 /*  z-index: 999; !* Below modal *!*/
 /*  transition: transform 0.3s ease-in-out;*/
 /*  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);*/
-/*  display: flex; !* Use flexbox to structure content *!*/
+/*  display: flex; !* Flexbox for layout *!*/
 /*  flex-direction: column;*/
-/*  gap: 20px; !* Add space between sections *!*/
+/*  gap: 20px; !* Space between sections *!*/
 /*  border-left: 2px solid #e0e0e0; !* Subtle left border *!*/
 /*}*/
 
@@ -145,17 +138,22 @@
 /*  margin-top: 10px;*/
 /*}*/
 
-/*!* Dashboard Grid Layout *!*/
+/*!* =========================*/
+/*   Dashboard Grid Layout*/
+/*========================= *!*/
 /*.dashboard {*/
 /*  display: grid;*/
-/*  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));  !* Responsive grid *!*/
+/*  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); !* Responsive grid *!*/
 /*  grid-gap: 20px;*/
-/*  max-width: 1200px;  !* Adjust this width as necessary *!*/
+/*  max-width: 1200px; !* Adjust as necessary *!*/
 /*  margin: 20px auto;*/
 /*  padding: 10px;*/
+/*  overflow: hidden; !* Prevent internal scrolling *!*/
 /*}*/
 
-/*!* Widget (Project Tile) Styles *!*/
+/*!* =========================*/
+/*   Widget (Project Tile) Styles*/
+/*========================= *!*/
 /*.widget {*/
 /*  background-color: white;*/
 /*  border-radius: 8px;*/
@@ -188,7 +186,9 @@
 /*  margin: 5px 0;*/
 /*}*/
 
-/*!* Widget Menu *!*/
+/*!* =========================*/
+/*   Widget Menu*/
+/*========================= *!*/
 /*.widget-menu {*/
 /*  position: absolute;*/
 /*  top: 10px;*/
@@ -224,7 +224,9 @@
 /*  background-color: #f1f1f1;*/
 /*}*/
 
-/*!* Back to Dashboard Button Styles *!*/
+/*!* =========================*/
+/*   Back to Dashboard Button Styles*/
+/*========================= *!*/
 /*.back-btn {*/
 /*  position: fixed;*/
 /*  top: 20px;*/
@@ -244,7 +246,7 @@
 /*}*/
 
 /*.back-btn img {*/
-/*  width: 20px; !* Adjust the size of the back icon *!*/
+/*  width: 20px; !* Adjust back icon size *!*/
 /*  height: auto;*/
 /*}*/
 
@@ -252,78 +254,53 @@
 /*  display: none;*/
 /*}*/
 
-/*!* Dashboard Grid Layout *!*/
-/*.dashboard {*/
-/*  display: grid;*/
-/*  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));  !* Responsive grid *!*/
-/*  grid-gap: 20px;*/
-/*  max-width: 1200px;  !* Adjust this width as necessary *!*/
-/*  margin: 20px auto;*/
-/*  padding: 10px;*/
-/*}*/
-
-/*!* Chart Container Styles *!*/
-/*.chart-container {*/
+/*!* =========================*/
+/*   Chart Container Styles*/
+/*========================= *!*/
+/*#chartContainer {*/
 /*  display: flex;*/
 /*  flex-direction: column;*/
-/*  gap: 20px;*/
-/*  max-width: 1200px;*/
-/*  margin: 20px auto;*/
+/*  height: 100%; !* Fill the viewport *!*/
 /*  padding: 20px;*/
+/*  box-sizing: border-box;*/
+/*  overflow: hidden; !* Prevent internal scrolling *!*/
+/*}*/
+
+/*.heart-rate-charts-container {*/
+/*  display: grid;*/
+/*  grid-template-columns: 1fr 1fr; !* Two columns for GSR and HR charts *!*/
+/*  grid-gap: 20px;*/
+/*  flex: 1;*/
+/*  min-height: 0; !* For proper flexbox behavior *!*/
 /*}*/
 
 /*.chart-wrapper {*/
 /*  position: relative;*/
 /*  width: 100%;*/
-/*  height: 400px; !* Consistent height for charts *!*/
+/*  height: 300px; !* Fixed height for charts *!*/
 /*}*/
 
-/*canvas {*/
+/*.chart-wrapper canvas {*/
 /*  width: 100% !important;*/
 /*  height: 100% !important;*/
 /*}*/
 
-/*!* Responsive Adjustments *!*/
-/*@media (max-width: 768px) {*/
-/*  .dashboard {*/
-/*    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); !* Adjust grid for smaller screens *!*/
-/*  }*/
-
-/*  .back-btn {*/
-/*    top: 10px;*/
-/*    left: 10px;*/
-/*    padding: 8px 12px;*/
-/*    font-size: 14px;*/
-/*  }*/
-/*}*/
-
-/*@media (max-width: 480px) {*/
-/*  .dashboard {*/
-/*    grid-template-columns: 1fr; !* Single column on very small screens *!*/
-/*  }*/
-
-/*  .back-btn {*/
-/*    padding: 6px 10px;*/
-/*    font-size: 12px;*/
-/*  }*/
-/*}*/
-
-/*!* Hidden Class *!*/
-/*.hidden {*/
-/*  display: none;*/
-/*}*/
-
-
+/*!* =========================*/
+/*   Sensors Container*/
+/*========================= *!*/
 /*.sensors-container {*/
 /*  display: grid;*/
-/*  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));*/
+/*  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); !* Responsive grid *!*/
 /*  grid-gap: 20px;*/
 /*  padding: 20px;*/
 /*  max-width: 1200px;*/
 /*  margin: 0 auto;*/
+/*  overflow: hidden; !* Prevent internal scrolling *!*/
 /*}*/
 
-/*!* Sensor Tile Styles *!*/
+/*!* =========================*/
+/*   Sensor Tile Styles*/
+/*========================= *!*/
 /*.sensor-tile {*/
 /*  background-color: #fff;*/
 /*  border-radius: 8px;*/
@@ -350,12 +327,91 @@
 /*  font-size: 14px;*/
 /*}*/
 
+/*!* =========================*/
+/*   Responsive Adjustments*/
+/*========================= *!*/
+/*@media (max-width: 1200px) {*/
+/*  !* Adjust chart heights for smaller screens *!*/
+/*  .chart-wrapper {*/
+/*    height: 250px;*/
+/*  }*/
+/*}*/
 
-/* styles.css */
+/*@media (max-width: 768px) {*/
+/*  .heart-rate-charts-container {*/
+/*    grid-template-columns: 1fr; !* Stack charts vertically on smaller screens *!*/
+/*  }*/
 
-/* =========================
-   General Styles
-========================= */
+/*  .chart-wrapper {*/
+/*    height: 200px; !* Reduced height for better fit *!*/
+/*  }*/
+
+/*  .dashboard {*/
+/*    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); !* Adjust grid for smaller screens *!*/
+/*  }*/
+
+/*  .back-btn {*/
+/*    top: 10px;*/
+/*    left: 10px;*/
+/*    padding: 8px 12px;*/
+/*    font-size: 14px;*/
+/*  }*/
+/*}*/
+
+/*@media (max-width: 480px) {*/
+/*  .dashboard {*/
+/*    grid-template-columns: 1fr; !* Single column on very small screens *!*/
+/*  }*/
+
+/*  .back-btn {*/
+/*    padding: 6px 10px;*/
+/*    font-size: 12px;*/
+/*  }*/
+
+/*  .chart-wrapper {*/
+/*    height: 150px; !* Further reduced height for very small screens *!*/
+/*  }*/
+/*}*/
+
+/*!* =========================*/
+/*   Hidden Class*/
+/*========================= *!*/
+/*.hidden {*/
+/*  display: none;*/
+/*}*/
+
+/*!* Reset Zoom Button Styles *!*/
+/*.reset-zoom-btn {*/
+/*  position: absolute;*/
+/*  top: 20px; !* Adjust as needed *!*/
+/*  right: 20px; !* Adjust as needed *!*/
+/*  padding: 10px 20px;*/
+/*  background-color: #4CAF50; !* Green background *!*/
+/*  color: white;*/
+/*  border: none;*/
+/*  border-radius: 5px;*/
+/*  cursor: pointer;*/
+/*  font-size: 14px;*/
+/*  opacity: 0.8;*/
+/*  transition: opacity 0.3s ease;*/
+/*  z-index: 1001; !* Higher than other elements *!*/
+/*}*/
+
+
+/*.reset-zoom-btn:hover {*/
+/*  opacity: 1;*/
+/*}*/
+
+/*.hidden {*/
+/*  display: none;*/
+/*}*/
+
+/*!* Ensure the chart container has relative positioning to position the button absolutely within it *!*/
+/*.chart-container {*/
+/*  position: relative;*/
+/*}*/
+
+
 body, html {
   height: 100%;
   margin: 0;
@@ -736,3 +792,48 @@ button#createProjectBtn:hover {
 .hidden {
   display: none;
 }
+
+.sensor-video {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 150px !important;
+  height: 100px !important;
+  border: 2px solid #333;
+  border-radius: 5px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1001;
+  display: block;
+  opacity: 1;
+  visibility: visible;
+}
+
+.chart-container {
+  position: relative;
+}
+
+/* Reset Zoom Button Styles */
+.reset-zoom-btn {
+  position: absolute;
+  top: 20px; /* Adjust as needed */
+  right: 20px; /* Adjust as needed */
+  padding: 10px 20px;
+  background-color: #4CAF50; /* Green background */
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+  z-index: 1001; /* Ensure it's above other elements */
+}
+
+.reset-zoom-btn:hover {
+  opacity: 1;
+}
+
+/* Ensure the chart container has relative positioning to position the button absolutely within it */
+
+
+

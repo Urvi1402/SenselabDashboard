@@ -1,6 +1,7 @@
-// // dashboard/script.js
 //
 // document.addEventListener('DOMContentLoaded', () => {
+//   'use strict';
+//
 //   // =========================
 //   // ======= STATE ===========
 //   // =========================
@@ -10,6 +11,9 @@
 //     selectedSensors: [],
 //     csvFiles: {},
 //     projectToDelete: null,
+//     currentProjectId: null, // Track the current project being viewed
+//     currentProjectData: null, // Store fetched project data
+//     currentView: 'dashboard', // Possible values: 'dashboard', 'sensorTiles', 'sensorGraph'
 //     // Sliding window state
 //     slidingWindow: {
 //       heartRate: {
@@ -45,6 +49,7 @@
 //     dashboard: document.getElementById('dashboard'),
 //     chartContainer: document.getElementById('chartContainer'),
 //     backToDashboard: document.getElementById('backToDashboard'),
+//     resetZoomBtn: document.getElementById('resetZoomBtn'),
 //   };
 //
 //   // =========================
@@ -101,24 +106,23 @@
 //       }
 //     },
 //
-//         deleteProject: async (projectId) => {
-//           try {
-//             const response = await fetch(`${api.baseUrl}/projects/${projectId}`, {
-//               method: 'DELETE',
-//             });
+//     deleteProject: async (projectId) => {
+//       try {
+//         const response = await fetch(`${api.baseUrl}/projects/${projectId}`, {
+//           method: 'DELETE',
+//         });
 //
-//             if (!response.ok) {
-//               const errorData = await response.json();
-//               throw new Error(errorData.message || 'Failed to delete project');
-//             }
+//         if (!response.ok) {
+//           const errorData = await response.json();
+//           throw new Error(errorData.message || 'Failed to delete project');
+//         }
 //
-//             return await response.json();
-//           } catch (error) {
-//             console.error('API delete error:', error);
-//             throw error; // Re-throw to be caught in handleDeleteProject
-//           }
-//         },
-//
+//         return await response.json();
+//       } catch (error) {
+//         console.error('API delete error:', error);
+//         throw error; // Re-throw to be caught in handleDeleteProject
+//       }
+//     },
 //
 //     fetchProjectData: async (projectId) => {
 //       try {
@@ -142,9 +146,8 @@
 //   /**
 //    * Toggles the visibility of an element by adding/removing the 'hidden' class.
 //    * @param {HTMLElement} element
-//    * @param {boolean} forceShow - If true, adds 'hidden'. If false, removes 'hidden'.
+//    * @param {boolean} forceShow - If true, removes 'hidden'. If false, adds 'hidden'.
 //    */
-//
 //   const toggleVisibility = (element, forceShow = null) => {
 //     if (forceShow === null) {
 //       element.classList.toggle('hidden');
@@ -200,6 +203,36 @@
 //     return element;
 //   };
 //
+//   /**
+//    * Extracts the 'H:MM:SS' portion from a given time string.
+//    * Handles formats with single or double-digit hours.
+//    * @param {string} timeStr
+//    * @returns {string} - 'H:MM:SS' or '00:00:00' if extraction fails.
+//    */
+//   const extractTime = (timeStr) => {
+//     const timeMatch = timeStr.match(/(\d{1,2}:\d{2}:\d{2})/);
+//     if (timeMatch) {
+//       return timeMatch[1];
+//     }
+//     console.warn(`Could not extract time from string: ${timeStr}`);
+//     return '00:00:00';
+//   };
+//
+//   /**
+//    * Redirects the user to the appropriate IP address based on sensor name.
+//    * @param {string} sensorName
+//    */
+//   const redirectToSensorIP = (sensorName) => {
+//     if (sensorName === 'Heart Rate') {
+//       window.open('http://192.168.228.20', '_blank'); // Redirect to Heart Rate IP
+//     } else if (sensorName === 'Accelerometer') {
+//       window.open('http://192.168.228.21', '_blank'); // Redirect to Accelerometer IP
+//     } else {
+//       console.warn(`Unknown sensor type: ${sensorName}`);
+//       showAlert(`Unknown sensor type: ${sensorName}`);
+//     }
+//   };
+//
 //   // =========================
 //   // ======= INIT ============
 //   // =========================
@@ -242,33 +275,31 @@
 //    * @param {Object} project
 //    * @returns {HTMLElement}
 //    */
-//
-//
 //   const createProjectTile = (project) => {
 //     // Create the project div element
 //     const projectDiv = createElement('div', { className: 'widget', 'data-project-id': project.id });
 //
 //     // Set the inner HTML content
 //     projectDiv.innerHTML = `
-//     <img src="second.png" alt="Project ${project.id}">
-//     <h3>${project.name}</h3>
-//     <p>Mode: <strong>${project.mode}</strong></p>
-//     <p>Sensors: ${project.Sensors.map(sensor => sensor.name).join(', ')}</p>
-//     <div class="widget-menu">
-//       <i class="fas fa-ellipsis-v"></i>
-//       <div class="widget-options hidden">
-//         <div class="widget-option" data-option="view">View</div>
-//         <div class="widget-option" data-option="rename">Rename</div>
-//         <div class="widget-option" data-option="delete">Delete</div>
+//       <img src="second.png" alt="Project ${project.id}">
+//       <h3>${project.name}</h3>
+//       <p>Mode: <strong>${project.mode}</strong></p>
+//       <p>Sensors: ${project.Sensors.map(sensor => sensor.name).join(', ')}</p>
+//       <div class="widget-menu">
+//         <i class="fas fa-ellipsis-v"></i>
+//         <div class="widget-options hidden">
+//           <div class="widget-option" data-option="view">View</div>
+//           <div class="widget-option" data-option="rename">Rename</div>
+//           <div class="widget-option" data-option="delete">Delete</div>
+//         </div>
 //       </div>
-//     </div>
-//   `;
+//     `;
 //
 //     // Add event listener for the menu icon
 //     const widgetMenuIcon = projectDiv.querySelector('.widget-menu i');
 //     const widgetOptions = projectDiv.querySelector('.widget-options');
 //
-//     // Add event listener for the menu icon
+//     // Toggle the visibility of the options menu
 //     widgetMenuIcon.addEventListener('click', (event) => {
 //       event.stopPropagation();
 //       // Hide other open menus
@@ -280,7 +311,7 @@
 //       widgetOptions.classList.toggle('show');
 //     });
 //
-// // Add event listener for option clicks using delegation
+//     // Add event listener for option clicks using delegation
 //     projectDiv.addEventListener('click', (event) => {
 //       const optionElement = event.target.closest('.widget-option');
 //       if (optionElement) {
@@ -295,10 +326,8 @@
 //       }
 //     });
 //
-//
 //     return projectDiv;
 //   };
-//
 //
 //   /**
 //    * Handles actions based on the selected widget option.
@@ -327,7 +356,7 @@
 //    */
 //   const viewProject = (project) => {
 //     if (project.mode === 'Real-Time') {
-//       openRealTimeGraphs(project);
+//       handleRealTimeView(project);
 //     } else if (project.mode === 'Offline') {
 //       fetchAndDisplayOfflineData(project);
 //     } else {
@@ -336,27 +365,81 @@
 //   };
 //
 //   /**
-//    * Opens real-time graphs in new tabs based on sensor type.
+//    * Handles viewing a Real-Time project.
+//    * For single sensor: redirect immediately.
+//    * For multiple sensors: display sensor tiles.
 //    * @param {Object} project
 //    */
-//   const openRealTimeGraphs = (project) => {
-//     project.Sensors.forEach(sensor => {
-//       if (sensor.name === 'Heart Rate') {
-//         window.open('http://192.168.193.21/', '_blank');
-//       } else if (sensor.name === 'Accelerometer') {
-//         window.open('http://192.168.193.20/', '_blank');
-//       } else {
-//         console.warn(`Unknown sensor type: ${sensor.name}`);
-//       }
-//     });
+//   const handleRealTimeView = (project) => {
+//     const sensorCount = project.Sensors.length;
+//
+//     if (sensorCount === 1) {
+//       // Single sensor: redirect immediately
+//       const sensor = project.Sensors[0];
+//       redirectToSensorIP(sensor.name);
+//     } else if (sensorCount > 1) {
+//       // Multiple sensors: render sensor tiles
+//       renderRealTimeSensorTiles(project.Sensors);
+//     } else {
+//       showAlert('No sensors associated with this project.');
+//     }
 //   };
 //
 //   /**
-//    * Fetches offline data from the backend and displays charts.
+//    * Renders sensor tiles for Real-Time projects with multiple sensors.
+//    * @param {Array} sensors - Array of sensor objects.
+//    */
+//   const renderRealTimeSensorTiles = (sensors) => {
+//     // Clear existing content
+//     clearElement(elements.chartContainer);
+//
+//     // Create a container for sensor tiles
+//     const sensorsContainer = createElement('div', { className: 'sensors-container' });
+//
+//     sensors.forEach(sensor => {
+//       // Create a sensor tile
+//       const sensorTile = createElement('div', { className: 'sensor-tile', 'data-sensor-name': sensor.name });
+//
+//       // Set inner HTML for the sensor tile
+//       sensorTile.innerHTML = `
+//         <h3>${sensor.name}</h3>
+//         <p>Click to view ${sensor.name} dashboard</p>
+//       `;
+//
+//       // Add event listener for clicking the sensor tile
+//       sensorTile.addEventListener('click', () => {
+//         redirectToSensorIP(sensor.name);
+//       });
+//
+//       // Append the sensor tile to the sensors container
+//       sensorsContainer.appendChild(sensorTile);
+//     });
+//
+//     // Append the sensors container to the chartContainer
+//     elements.chartContainer.appendChild(createElement('h2', {}, 'Select Sensor to View Dashboard'));
+//     elements.chartContainer.appendChild(sensorsContainer);
+//
+//     // Update the current view
+//     state.currentView = 'sensorTiles';
+//
+//     // Show chart container and hide dashboard
+//     toggleVisibility(elements.dashboard, false);
+//     toggleVisibility(elements.chartContainer, true);
+//     toggleVisibility(elements.backToDashboard, true);
+//
+//     // Update the "Back to Dashboard" button's behavior
+//     updateBackToDashboardButton();
+//   };
+//
+//   /**
+//    * Fetches offline data from the backend and displays either sensor tiles or charts based on the number of sensors.
 //    * @param {Object} project
 //    */
 //   const fetchAndDisplayOfflineData = async (project) => {
 //     try {
+//       // Set the current project ID and store fetched data
+//       state.currentProjectId = project.id;
+//
 //       // Show chart container and hide dashboard
 //       toggleVisibility(elements.dashboard, false);
 //       toggleVisibility(elements.chartContainer, true);
@@ -367,8 +450,15 @@
 //       const data = await api.fetchProjectData(project.id);
 //       if (!data) throw new Error('No data returned.');
 //
-//       // Initialize charts based on sensors
-//       project.Sensors.forEach(sensor => {
+//       // Store fetched data in state
+//       state.currentProjectData = data;
+//
+//       // Check the number of sensors
+//       const sensorCount = project.Sensors.length;
+//
+//       if (sensorCount === 1) {
+//         // If only one sensor, display its charts directly
+//         const sensor = project.Sensors[0];
 //         if (sensor.name === 'Heart Rate' && data.heartRate) {
 //           plotHeartRateData(data.heartRate);
 //         } else if (sensor.name === 'Accelerometer' && data.accelerometer) {
@@ -377,23 +467,72 @@
 //           console.warn(`No data available for sensor: ${sensor.name}`);
 //           showAlert(`No data available for sensor: ${sensor.name}`);
 //         }
-//       });
+//         state.currentView = 'sensorGraph';
+//       } else if (sensorCount > 1) {
+//         // If multiple sensors, render sensor tiles
+//         renderSensorTiles(project.Sensors, data);
+//         state.currentView = 'sensorTiles';
+//       } else {
+//         showAlert('No sensors associated with this project.');
+//       }
 //
-//       // Set back button functionality
-//       elements.backToDashboard.onclick = () => {
-//         // Clear sliding window intervals
-//         clearSlidingWindowIntervals();
-//         toggleVisibility(elements.dashboard, true);
-//         toggleVisibility(elements.chartContainer, false);
-//         toggleVisibility(elements.backToDashboard, false);
-//       };
-//
+//       // Update the "Back to Dashboard" button based on current view
+//       updateBackToDashboardButton();
 //     } catch (error) {
 //       console.error(error);
 //       showAlert(error.message);
 //     }
 //   };
 //
+//   /**
+//    * Updates the "Back to Dashboard" button's click handler based on the current view.
+//    */
+//   const updateBackToDashboardButton = () => {
+//     elements.backToDashboard.onclick = () => {
+//       if (state.currentView === 'sensorGraph') {
+//         // Navigate back to Sensor Tiles
+//         clearSlidingWindowIntervals();
+//         clearElement(elements.chartContainer);
+//         const currentProject = state.projects.find(p => p.id === state.currentProjectId);
+//         if (currentProject && state.currentProjectData) {
+//           renderSensorTiles(currentProject.Sensors, state.currentProjectData);
+//           state.currentView = 'sensorTiles';
+//           updateBackToDashboardButton(); // Update handler for new view
+//         } else {
+//           showAlert('Current project not found.');
+//         }
+//       } else if (state.currentView === 'sensorTiles') {
+//         // Navigate back to Main Dashboard
+//         clearSlidingWindowIntervals();
+//         toggleVisibility(elements.dashboard, true);
+//         toggleVisibility(elements.chartContainer, false);
+//         toggleVisibility(elements.backToDashboard, false);
+//         state.currentProjectId = null;
+//         state.currentProjectData = null;
+//         state.currentView = 'dashboard';
+//       }
+//     };
+//   };
+//
+//   const handleResetZoom = () => {
+//     // Reset Heart Rate Charts
+//     if (state.slidingWindow.heartRate.charts.gsrChart) {
+//       state.slidingWindow.heartRate.charts.gsrChart.resetZoom();
+//     }
+//     if (state.slidingWindow.heartRate.charts.hrChart) {
+//       state.slidingWindow.heartRate.charts.hrChart.resetZoom();
+//     }
+//
+//     // Reset Accelerometer Chart
+//     if (state.slidingWindow.accelerometer.charts.accelChart) {
+//       state.slidingWindow.accelerometer.charts.accelChart.resetZoom();
+//     }
+//
+//     console.log('Zoom has been reset on all charts.');
+//   };
+//
+// // Event Listener for Reset Zoom Button
+//   elements.resetZoomBtn.addEventListener('click', handleResetZoom);
 //   /**
 //    * Clears all sliding window intervals to prevent memory leaks.
 //    */
@@ -409,6 +548,66 @@
 //   };
 //
 //   /**
+//    * Renders individual sensor tiles based on the project's sensors.
+//    * @param {Array} sensors - Array of sensor objects associated with the project.
+//    * @param {Object} data - The fetched data containing sensor information.
+//    */
+//   const renderSensorTiles = (sensors, data) => {
+//     // Create a container for sensor tiles
+//     const sensorsContainer = createElement('div', { className: 'sensors-container' });
+//
+//     sensors.forEach(sensor => {
+//       // Create a sensor tile
+//       const sensorTile = createElement('div', { className: 'sensor-tile', 'data-sensor-name': sensor.name });
+//
+//       // Set inner HTML for the sensor tile
+//       sensorTile.innerHTML = `
+//         <h3>${sensor.name}</h3>
+//         <p>Click to view ${sensor.name} data</p>
+//       `;
+//
+//       // Add event listener for clicking the sensor tile
+//       sensorTile.addEventListener('click', () => {
+//         handleSensorTileClick(sensor.name, data);
+//       });
+//
+//       // Append the sensor tile to the sensors container
+//       sensorsContainer.appendChild(sensorTile);
+//     });
+//
+//     // Append the sensors container to the chartContainer
+//     elements.chartContainer.appendChild(createElement('h2', {}, 'Select Sensor to View Data'));
+//     elements.chartContainer.appendChild(sensorsContainer);
+//   };
+//
+//   /**
+//    * Handles the click event on a sensor tile to display its respective charts.
+//    * @param {string} sensorName - The name of the sensor clicked.
+//    * @param {Object} data - The fetched data containing sensor information.
+//    */
+//   const handleSensorTileClick = (sensorName, data) => {
+//     // Clear the chartContainer to display the sensor's charts
+//     clearElement(elements.chartContainer);
+//
+//     // Determine which sensor's data to plot
+//     if (sensorName === 'Heart Rate' && data.heartRate) {
+//       plotHeartRateData(data.heartRate);
+//     } else if (sensorName === 'Accelerometer' && data.accelerometer) {
+//       plotAccelerometerData(data.accelerometer);
+//     } else {
+//       console.warn(`No data available for sensor: ${sensorName}`);
+//       showAlert(`No data available for sensor: ${sensorName}`);
+//       return;
+//     }
+//
+//     // Update the current view
+//     state.currentView = 'sensorGraph';
+//
+//     // Update the "Back to Dashboard" button's behavior
+//     updateBackToDashboardButton();
+//   };
+//
+//   /**
 //    * Plots Heart Rate data using Chart.js with a sliding window of size 10.
 //    * @param {Array} data - Array of data objects with GSR and HR.
 //    */
@@ -418,15 +617,49 @@
 //       return;
 //     }
 //
-//     // Prepare data
-//     const timestamps = data.map(entry => {
-//       const time = entry.Actual_Time ? entry.Actual_Time.split(' ')[1] : entry.Timestamp;
-//       return time;
-//     });
-//     const gsr = data.map(entry => parseFloat(entry.GSR) || 0);
-//     const hr = data.map(entry => parseFloat(entry.HR) || 0);
+//     // Inspect the first few entries for debugging
+//     console.log('Sample Heart Rate Data:', data.slice(0, 5));
 //
-//     // Create chart wrappers
+//     // Prepare data
+//     const timestamps = [];
+//     const gsr = [];
+//     const hr = [];
+//
+//     data.forEach((entry, index) => {
+//       let timeString;
+//
+//       if (entry.Actual_Time) {
+//         // Assuming 'Actual_Time' is in 'YYYY-MM-DD HH:MM:SS.mmmmmm+TZ' format
+//         // Extract 'HH:MM:SS' using the helper function
+//         timeString = extractTime(entry.Actual_Time);
+//       } else if (entry.Timestamp) {
+//         // Assuming 'Timestamp' is in 'HH:MM:SS.mmmmmm+TZ' or similar format
+//         // Extract 'HH:MM:SS' using the helper function
+//         timeString = extractTime(entry.Timestamp);
+//       } else {
+//         console.warn(`Missing time fields at index ${index}:`, entry);
+//         timeString = '00:00:00'; // Default time
+//       }
+//
+//       // Validate timeString format using regex
+//       const timeRegex = /^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
+//       if (!timeRegex.test(timeString)) {
+//         console.warn(`Invalid time string at index ${index}:`, timeString);
+//         timeString = '00:00:00'; // Default time or skip this entry
+//       }
+//
+//       // Push validated or default time
+//       timestamps.push(timeString);
+//       gsr.push(parseFloat(entry.GSR) || 0);
+//       hr.push(parseFloat(entry.HR) || 0);
+//     });
+//
+//     // Check if timestamps are correct
+//     console.log('Processed Timestamps:', timestamps.slice(0, 10));
+//
+//     // Create chart wrappers using CSS Grid
+//     const chartsContainer = createElement('div', { className: 'heart-rate-charts-container' });
+//
 //     const gsrChartWrapper = createElement('div', { className: 'chart-wrapper' });
 //     const hrChartWrapper = createElement('div', { className: 'chart-wrapper' });
 //
@@ -436,11 +669,14 @@
 //     gsrChartWrapper.appendChild(gsrCanvas);
 //     hrChartWrapper.appendChild(hrCanvas);
 //
+//     // Append titles and charts
 //     elements.chartContainer.appendChild(createElement('h2', {}, 'Heart Rate Data'));
-//     elements.chartContainer.appendChild(gsrChartWrapper);
-//     elements.chartContainer.appendChild(hrChartWrapper);
+//     chartsContainer.appendChild(gsrChartWrapper);
+//     chartsContainer.appendChild(hrChartWrapper);
+//     elements.chartContainer.appendChild(chartsContainer);
 //
-//     // Initialize charts
+//
+//
 //     const gsrChart = new Chart(gsrCanvas.getContext('2d'), {
 //       type: 'line',
 //       data: {
@@ -457,11 +693,15 @@
 //       options: {
 //         responsive: true,
 //         maintainAspectRatio: false,
-//         animation: false, // Disable animations for smoother updates
+//         animation: false,
 //         scales: {
 //           x: {
 //             display: true,
-//             title: { display: true, text: 'Time' }
+//             title: { display: true, text: 'Time (HH:MM:SS)' },
+//             ticks: {
+//               maxRotation: 0,
+//               minRotation: 0
+//             }
 //           },
 //           y: {
 //             display: true,
@@ -469,7 +709,28 @@
 //           }
 //         },
 //         plugins: {
-//           legend: { display: true, position: 'top' }
+//           legend: { display: true, position: 'top' },
+//           zoom: { // Add this section
+//             onZoom: ({ chart }) => {
+//               toggleVisibility(elements.resetZoomBtn, true);
+//             },
+//             onZoomComplete: ({ chart }) => {
+//               toggleVisibility(elements.resetZoomBtn, true);
+//             },
+//             zoom: {
+//               wheel: {
+//                 enabled: true, // Enable zooming with the mouse wheel
+//               },
+//               pinch: {
+//                 enabled: true // Enable zooming with pinch gestures (for touch devices)
+//               },
+//               mode: 'xy', // Allow zooming on both x and y axes
+//             },
+//             pan: {
+//               enabled: true,
+//               mode: 'xy',
+//             }
+//           }
 //         }
 //       }
 //     });
@@ -490,11 +751,15 @@
 //       options: {
 //         responsive: true,
 //         maintainAspectRatio: false,
-//         animation: false, // Disable animations for smoother updates
+//         animation: false,
 //         scales: {
 //           x: {
 //             display: true,
-//             title: { display: true, text: 'Time' }
+//             title: { display: true, text: 'Time (HH:MM:SS)' },
+//             ticks: {
+//               maxRotation: 0,
+//               minRotation: 0
+//             }
 //           },
 //           y: {
 //             display: true,
@@ -502,7 +767,22 @@
 //           }
 //         },
 //         plugins: {
-//           legend: { display: true, position: 'top' }
+//           legend: { display: true, position: 'top' },
+//           zoom: { // Add this section
+//             zoom: {
+//               wheel: {
+//                 enabled: true,
+//               },
+//               pinch: {
+//                 enabled: true
+//               },
+//               mode: 'xy',
+//             },
+//             pan: {
+//               enabled: true,
+//               mode: 'xy',
+//             }
+//           }
 //         }
 //       }
 //     });
@@ -519,6 +799,8 @@
 //     state.slidingWindow.heartRate.intervalId = setInterval(() => {
 //       updateHeartRateCharts();
 //     }, 1000); // Update every second
+//
+//     toggleVisibility(elements.resetZoomBtn, true);
 //   };
 //
 //   /**
@@ -567,145 +849,141 @@
 //       return;
 //     }
 //
+//     // Inspect the first few entries for debugging
+//     console.log('Sample Accelerometer Data:', data.slice(0, 5));
+//
 //     // Prepare data
-//     const timestamps = data.map(entry => {
-//       const time = entry.Date ? entry.Date.split(' ')[1] : entry.Timestamp;
-//       return time;
+//     const timestamps = [];
+//     const x = [];
+//     const y = [];
+//     const z = [];
+//
+//     data.forEach((entry, index) => {
+//       let timeString;
+//
+//       if (entry.Date) {
+//         // Extract time from 'Date' field
+//         timeString = extractTime(entry.Date);
+//       } else {
+//         console.warn(`Missing 'Date' field at index ${index}:`, entry);
+//         timeString = '00:00:00'; // Default time
+//       }
+//
+//       // Validate timeString format using regex
+//       const timeRegex = /^([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
+//       if (!timeRegex.test(timeString)) {
+//         console.warn(`Invalid time string at index ${index}:`, timeString);
+//         timeString = '00:00:00'; // Default time or skip this entry
+//       }
+//
+//       // Push validated or default time
+//       timestamps.push(timeString);
+//       x.push(parseFloat(entry.X) || 0);
+//       y.push(parseFloat(entry.Y) || 0);
+//       z.push(parseFloat(entry.Z) || 0);
 //     });
-//     const x = data.map(entry => parseFloat(entry.X) || 0);
-//     const y = data.map(entry => parseFloat(entry.Y) || 0);
-//     const z = data.map(entry => parseFloat(entry.Z) || 0);
 //
-//     // Create chart wrappers
-//     const xChartWrapper = createElement('div', { className: 'chart-wrapper' });
-//     const yChartWrapper = createElement('div', { className: 'chart-wrapper' });
-//     const zChartWrapper = createElement('div', { className: 'chart-wrapper' });
+//     // Check if timestamps are correct
+//     console.log('Processed Timestamps:', timestamps.slice(0, 10));
 //
-//     const xCanvas = createElement('canvas');
-//     const yCanvas = createElement('canvas');
-//     const zCanvas = createElement('canvas');
+//     // Create a single chart wrapper
+//     const accelChartWrapper = createElement('div', { className: 'chart-wrapper' });
+//     const accelCanvas = createElement('canvas');
+//     accelChartWrapper.appendChild(accelCanvas);
 //
-//     xChartWrapper.appendChild(xCanvas);
-//     yChartWrapper.appendChild(yCanvas);
-//     zChartWrapper.appendChild(zCanvas);
-//
+//     // Append titles and chart
 //     elements.chartContainer.appendChild(createElement('h2', {}, 'Accelerometer Data'));
-//     elements.chartContainer.appendChild(xChartWrapper);
-//     elements.chartContainer.appendChild(yChartWrapper);
-//     elements.chartContainer.appendChild(zChartWrapper);
+//     elements.chartContainer.appendChild(accelChartWrapper);
 //
-//     // Initialize charts
-//     const xChart = new Chart(xCanvas.getContext('2d'), {
+//
+//     const accelChart = new Chart(accelCanvas.getContext('2d'), {
 //       type: 'line',
 //       data: {
 //         labels: timestamps.slice(0, 10),
-//         datasets: [{
-//           label: 'X Coordinate',
-//           data: x.slice(0, 10),
-//           borderColor: 'rgba(255, 99, 132, 1)',
-//           backgroundColor: 'rgba(255, 99, 132, 0.2)',
-//           fill: false,
-//           borderWidth: 2
-//         }]
+//         datasets: [
+//           {
+//             label: 'X Coordinate',
+//             data: x.slice(0, 10),
+//             borderColor: 'rgba(255, 99, 132, 1)', // Red
+//             backgroundColor: 'rgba(255, 99, 132, 0.2)',
+//             fill: false,
+//             borderWidth: 2
+//           },
+//           {
+//             label: 'Y Coordinate',
+//             data: y.slice(0, 10),
+//             borderColor: 'rgba(54, 162, 235, 1)', // Blue
+//             backgroundColor: 'rgba(54, 162, 235, 0.2)',
+//             fill: false,
+//             borderWidth: 2
+//           },
+//           {
+//             label: 'Z Coordinate',
+//             data: z.slice(0, 10),
+//             borderColor: 'rgba(75, 192, 192, 1)', // Teal
+//             backgroundColor: 'rgba(75, 192, 192, 0.2)',
+//             fill: false,
+//             borderWidth: 2
+//           }
+//         ]
 //       },
 //       options: {
 //         responsive: true,
 //         maintainAspectRatio: false,
-//         animation: false, // Disable animations for smoother updates
+//         animation: false,
 //         scales: {
 //           x: {
 //             display: true,
-//             title: { display: true, text: 'Time' }
+//             title: { display: true, text: 'Time (H:MM:SS)' },
+//             ticks: {
+//               maxRotation: 0,
+//               minRotation: 0
+//             }
 //           },
 //           y: {
 //             display: true,
-//             title: { display: true, text: 'X Coordinate' }
+//             title: { display: true, text: 'Coordinate Value' }
 //           }
 //         },
 //         plugins: {
-//           legend: { display: true, position: 'top' }
+//           legend: { display: true, position: 'top' },
+//           zoom: { // Add this section
+//             zoom: {
+//               wheel: {
+//                 enabled: true,
+//               },
+//               pinch: {
+//                 enabled: true
+//               },
+//               mode: 'xy',
+//             },
+//             pan: {
+//               enabled: true,
+//               mode: 'xy',
+//             },
+//             onZoom: ({ chart }) => {
+//               toggleVisibility(elements.resetZoomBtn, true);
+//             }
+//           }
 //         }
 //       }
 //     });
 //
-//     const yChart = new Chart(yCanvas.getContext('2d'), {
-//       type: 'line',
-//       data: {
-//         labels: timestamps.slice(0, 10),
-//         datasets: [{
-//           label: 'Y Coordinate',
-//           data: y.slice(0, 10),
-//           borderColor: 'rgba(54, 162, 235, 1)',
-//           backgroundColor: 'rgba(54, 162, 235, 0.2)',
-//           fill: false,
-//           borderWidth: 2
-//         }]
-//       },
-//       options: {
-//         responsive: true,
-//         maintainAspectRatio: false,
-//         animation: false, // Disable animations for smoother updates
-//         scales: {
-//           x: {
-//             display: true,
-//             title: { display: true, text: 'Time' }
-//           },
-//           y: {
-//             display: true,
-//             title: { display: true, text: 'Y Coordinate' }
-//           }
-//         },
-//         plugins: {
-//           legend: { display: true, position: 'top' }
-//         }
-//       }
-//     });
-//
-//     const zChart = new Chart(zCanvas.getContext('2d'), {
-//       type: 'line',
-//       data: {
-//         labels: timestamps.slice(0, 10),
-//         datasets: [{
-//           label: 'Z Coordinate',
-//           data: z.slice(0, 10),
-//           borderColor: 'rgba(75, 192, 192, 1)',
-//           backgroundColor: 'rgba(75, 192, 192, 0.2)',
-//           fill: false,
-//           borderWidth: 2
-//         }]
-//       },
-//       options: {
-//         responsive: true,
-//         maintainAspectRatio: false,
-//         animation: false, // Disable animations for smoother updates
-//         scales: {
-//           x: {
-//             display: true,
-//             title: { display: true, text: 'Time' }
-//           },
-//           y: {
-//             display: true,
-//             title: { display: true, text: 'Z Coordinate' }
-//           }
-//         },
-//         plugins: {
-//           legend: { display: true, position: 'top' }
-//         }
-//       }
-//     });
 //
 //     // Initialize sliding window state
 //     state.slidingWindow.accelerometer = {
 //       currentIndex: 0,
 //       intervalId: null,
 //       data: { timestamps, x, y, z },
-//       charts: { xChart, yChart, zChart }
+//       charts: { accelChart }
 //     };
 //
 //     // Start sliding window updates
 //     state.slidingWindow.accelerometer.intervalId = setInterval(() => {
 //       updateAccelerometerCharts();
 //     }, 1000); // Update every second
+//
+//     // toggleVisibility(elements.resetZoomBtn, true);
 //   };
 //
 //   /**
@@ -734,25 +1012,13 @@
 //     const windowY = sliding.data.y.slice(start, end);
 //     const windowZ = sliding.data.z.slice(start, end);
 //
-//     // Update X Coordinate Chart
-//     sliding.charts.xChart.data.labels = windowLabels;
-//     sliding.charts.xChart.data.datasets[0].data = windowX;
-//     sliding.charts.xChart.update();
-//
-//     // Update Y Coordinate Chart
-//     sliding.charts.yChart.data.labels = windowLabels;
-//     sliding.charts.yChart.data.datasets[0].data = windowY;
-//     sliding.charts.yChart.update();
-//
-//     // Update Z Coordinate Chart
-//     sliding.charts.zChart.data.labels = windowLabels;
-//     sliding.charts.zChart.data.datasets[0].data = windowZ;
-//     sliding.charts.zChart.update();
+//     // Update Accelerometer Chart
+//     sliding.charts.accelChart.data.labels = windowLabels;
+//     sliding.charts.accelChart.data.datasets[0].data = windowX;
+//     sliding.charts.accelChart.data.datasets[1].data = windowY;
+//     sliding.charts.accelChart.data.datasets[2].data = windowZ;
+//     sliding.charts.accelChart.update();
 //   };
-//
-//   // =========================
-//   // ======= RENAMING =========
-//   // =========================
 //
 //   /**
 //    * Handles renaming a project.
@@ -806,13 +1072,8 @@
 //       console.error('Modal element not found');
 //       return;
 //     }
-//     modal.classList.remove('hidden');
+//     toggleVisibility(modal, true);
 //   };
-//
-//   /**
-//    * Handles the deletion of a project after confirmation.
-//    */
-//   // dashboard/script.js
 //
 //   /**
 //    * Handles the deletion of a project after confirmation.
@@ -856,30 +1117,25 @@
 //     }
 //   };
 //
-//
-//
-//
-//
 //   // =========================
 //   // ======= MODAL ============
 //   // =========================
 //
 //   // Close Modal on 'X' Click
 //   elements.closeModalBtn.addEventListener('click', () => {
-//     toggleVisibility(elements.modal);
+//     toggleVisibility(elements.modal, false);
 //     state.projectToDelete = null;
 //   });
 //
 //   // Close Modal on 'Cancel' Click
 //   elements.cancelDeleteBtn.addEventListener('click', () => {
-//     toggleVisibility(elements.modal);
+//     toggleVisibility(elements.modal, false);
 //     state.projectToDelete = null;
 //   });
 //
 //   // Confirm Deletion
 //
-//
-// // Add a debug log to verify the button is correctly selected
+//   // Add a debug log to verify the button is correctly selected
 //   console.log('Confirm Delete Button:', elements.confirmDeleteBtn);
 //
 //   if (elements.confirmDeleteBtn) {
@@ -890,7 +1146,6 @@
 //   } else {
 //     console.error('Confirm Delete Button not found!');
 //   }
-//
 //
 //   // =========================
 //   // ======= CREATE PROJECT ===
@@ -927,7 +1182,29 @@
 //       }
 //     }
 //
-//     // Prepare form data
+//     if (state.selectedMode === 'Real-Time') {
+//       // Handle Real-Time project creation by redirecting based on selected sensors
+//       const sensors = state.selectedSensors;
+//
+//       if (sensors.length === 1) {
+//         // Single sensor: redirect immediately
+//         redirectToSensorIP(sensors[0]);
+//       } else if (sensors.length > 1) {
+//         // Multiple sensors: navigate to sensor tiles screen
+//         navigateToRealTimeSensorTiles(sensors);
+//       }
+//
+//       // Notify the user
+//       showAlert('Real-Time project created. Redirecting to sensor dashboards.');
+//
+//       // Reset the form
+//       resetCreateProjectForm();
+//
+//       // Exit the function to prevent further execution
+//       return;
+//     }
+//
+//     // Prepare form data for Offline projects
 //     const formData = new FormData();
 //     formData.append('name', projectName);
 //     formData.append('mode', state.selectedMode);
@@ -941,8 +1218,7 @@
 //       });
 //     }
 //
-//
-//     // Send API request
+//     // Send API request for Offline projects
 //     api.createProject(formData)
 //         .then(responseData => {
 //           if (responseData && responseData.project) {
@@ -956,6 +1232,52 @@
 //           console.error('Error creating project:', error);
 //           showAlert('Error creating project: ' + (error.message || 'Unknown error'));
 //         });
+//   };
+//
+//   /**
+//    * Navigates to a Real-Time sensor tiles screen.
+//    * @param {Array} sensors - Array of selected sensor names.
+//    */
+//   const navigateToRealTimeSensorTiles = (sensors) => {
+//     // Clear existing content
+//     clearElement(elements.chartContainer);
+//
+//     // Create a container for sensor tiles
+//     const sensorsContainer = createElement('div', { className: 'sensors-container' });
+//
+//     sensors.forEach(sensorName => {
+//       // Create a sensor tile
+//       const sensorTile = createElement('div', { className: 'sensor-tile', 'data-sensor-name': sensorName });
+//
+//       // Set inner HTML for the sensor tile
+//       sensorTile.innerHTML = `
+//         <h3>${sensorName}</h3>
+//         <p>Click to view ${sensorName} dashboard</p>
+//       `;
+//
+//       // Add event listener for clicking the sensor tile
+//       sensorTile.addEventListener('click', () => {
+//         redirectToSensorIP(sensorName);
+//       });
+//
+//       // Append the sensor tile to the sensors container
+//       sensorsContainer.appendChild(sensorTile);
+//     });
+//
+//     // Append the sensors container to the chartContainer
+//     elements.chartContainer.appendChild(createElement('h2', {}, 'Select Sensor to View Dashboard'));
+//     elements.chartContainer.appendChild(sensorsContainer);
+//
+//     // Update the current view
+//     state.currentView = 'sensorTiles';
+//
+//     // Show chart container and hide dashboard
+//     toggleVisibility(elements.dashboard, false);
+//     toggleVisibility(elements.chartContainer, true);
+//     toggleVisibility(elements.backToDashboard, true);
+//
+//     // Update the "Back to Dashboard" button's behavior
+//     updateBackToDashboardButton();
 //   };
 //
 //   /**
@@ -997,8 +1319,14 @@
 //   elements.modeSelectors.forEach(mode => {
 //     mode.addEventListener('change', (event) => {
 //       state.selectedMode = event.target.value;
-//       toggleVisibility(elements.heartRateCSVContainer, state.selectedMode === 'Offline' && document.getElementById('heartRate').checked);
-//       toggleVisibility(elements.accelerometerCSVContainer, state.selectedMode === 'Offline' && document.getElementById('accelerometer').checked);
+//       toggleVisibility(
+//           elements.heartRateCSVContainer,
+//           state.selectedMode === 'Offline' && document.getElementById('heartRate').checked
+//       );
+//       toggleVisibility(
+//           elements.accelerometerCSVContainer,
+//           state.selectedMode === 'Offline' && document.getElementById('accelerometer').checked
+//       );
 //     });
 //   });
 //
@@ -1056,13 +1384,8 @@
 //   // =========================
 //
 //   /**
-//    * Updates a Chart.js chart to show the next set of data points in the sliding window.
-//    * @param {Chart} chart - The Chart.js instance to update.
-//    * @param {Array} labels - The array of labels (timestamps).
-//    * @param {Array} data - The array of data points.
-//    * @param {Object} state - The chart's state object containing currentIndex.
+//    * (All chart-related functions are defined above.)
 //    */
-//   // (This function is no longer needed as sliding window updates are handled separately)
 //
 //   // =========================
 //   // ======= RUN INIT ========
@@ -1070,6 +1393,7 @@
 //
 //   initializeApp();
 // });
+
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1122,6 +1446,8 @@ document.addEventListener('DOMContentLoaded', () => {
     dashboard: document.getElementById('dashboard'),
     chartContainer: document.getElementById('chartContainer'),
     backToDashboard: document.getElementById('backToDashboard'),
+    resetZoomBtn: document.getElementById('resetZoomBtn'),
+    sensorVideo: document.getElementById('sensorVideo'),
   };
 
   // =========================
@@ -1276,18 +1602,33 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   /**
-   * Extracts the 'HH:MM:SS' portion from a given time string.
-   * Handles formats with fractional seconds and timezone offsets.
+   * Extracts the 'H:MM:SS' portion from a given time string.
+   * Handles formats with single or double-digit hours.
    * @param {string} timeStr
-   * @returns {string} - 'HH:MM:SS' or '00:00:00' if extraction fails.
+   * @returns {string} - 'H:MM:SS' or '00:00:00' if extraction fails.
    */
   const extractTime = (timeStr) => {
-    const timeMatch = timeStr.match(/(\d{2}:\d{2}:\d{2})/);
+    const timeMatch = timeStr.match(/(\d{1,2}:\d{2}:\d{2})/);
     if (timeMatch) {
       return timeMatch[1];
     }
     console.warn(`Could not extract time from string: ${timeStr}`);
     return '00:00:00';
+  };
+
+  /**
+   * Redirects the user to the appropriate IP address based on sensor name.
+   * @param {string} sensorName
+   */
+  const redirectToSensorIP = (sensorName) => {
+    if (sensorName === 'Heart Rate') {
+      window.open('http://192.168.228.20', '_blank'); // Redirect to Heart Rate IP
+    } else if (sensorName === 'Accelerometer') {
+      window.open('http://192.168.228.21', '_blank'); // Redirect to Accelerometer IP
+    } else {
+      console.warn(`Unknown sensor type: ${sensorName}`);
+      showAlert(`Unknown sensor type: ${sensorName}`);
+    }
   };
 
   // =========================
@@ -1413,7 +1754,7 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   const viewProject = (project) => {
     if (project.mode === 'Real-Time') {
-      openRealTimeGraphs(project);
+      handleRealTimeView(project);
     } else if (project.mode === 'Offline') {
       fetchAndDisplayOfflineData(project);
     } else {
@@ -1422,19 +1763,70 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   /**
-   * Opens real-time graphs in new tabs based on sensor type.
+   * Handles viewing a Real-Time project.
+   * For single sensor: redirect immediately.
+   * For multiple sensors: display sensor tiles.
    * @param {Object} project
    */
-  const openRealTimeGraphs = (project) => {
-    project.Sensors.forEach(sensor => {
-      if (sensor.name === 'Heart Rate') {
-        window.open('http://192.168.193.21/', '_blank');
-      } else if (sensor.name === 'Accelerometer') {
-        window.open('http://192.168.193.20/', '_blank');
-      } else {
-        console.warn(`Unknown sensor type: ${sensor.name}`);
-      }
+  const handleRealTimeView = (project) => {
+    const sensorCount = project.Sensors.length;
+
+    if (sensorCount === 1) {
+      // Single sensor: redirect immediately
+      const sensor = project.Sensors[0];
+      redirectToSensorIP(sensor.name);
+    } else if (sensorCount > 1) {
+      // Multiple sensors: render sensor tiles
+      renderRealTimeSensorTiles(project.Sensors);
+    } else {
+      showAlert('No sensors associated with this project.');
+    }
+  };
+
+  /**
+   * Renders sensor tiles for Real-Time projects with multiple sensors.
+   * @param {Array} sensors - Array of sensor objects.
+   */
+  const renderRealTimeSensorTiles = (sensors) => {
+    // Clear existing content
+    clearElement(elements.chartContainer);
+
+    // Create a container for sensor tiles
+    const sensorsContainer = createElement('div', { className: 'sensors-container' });
+
+    sensors.forEach(sensor => {
+      // Create a sensor tile
+      const sensorTile = createElement('div', { className: 'sensor-tile', 'data-sensor-name': sensor.name });
+
+      // Set inner HTML for the sensor tile
+      sensorTile.innerHTML = `
+        <h3>${sensor.name}</h3>
+        <p>Click to view ${sensor.name} dashboard</p>
+      `;
+
+      // Add event listener for clicking the sensor tile
+      sensorTile.addEventListener('click', () => {
+        redirectToSensorIP(sensor.name);
+      });
+
+      // Append the sensor tile to the sensors container
+      sensorsContainer.appendChild(sensorTile);
     });
+
+    // Append the sensors container to the chartContainer
+    elements.chartContainer.appendChild(createElement('h2', {}, 'Select Sensor to View Dashboard'));
+    elements.chartContainer.appendChild(sensorsContainer);
+
+    // Update the current view
+    state.currentView = 'sensorTiles';
+
+    // Show chart container and hide dashboard
+    toggleVisibility(elements.dashboard, false);
+    toggleVisibility(elements.chartContainer, true);
+    toggleVisibility(elements.backToDashboard, true);
+
+    // Update the "Back to Dashboard" button's behavior
+    updateBackToDashboardButton();
   };
 
   /**
@@ -1517,8 +1909,45 @@ document.addEventListener('DOMContentLoaded', () => {
         state.currentProjectData = null;
         state.currentView = 'dashboard';
       }
+
+      elements.sensorVideo.classList.add('hidden'); // Hide video when navigating away
+      elements.sensorVideo.pause();
     };
   };
+
+  /**
+   * Handles resetting zoom on all charts and hides the Reset Zoom button.
+   */
+  const handleResetZoom = () => {
+    // Reset Heart Rate Charts
+    if (state.slidingWindow.heartRate.charts.gsrChart) {
+      state.slidingWindow.heartRate.charts.gsrChart.resetZoom();
+    }
+    if (state.slidingWindow.heartRate.charts.hrChart) {
+      state.slidingWindow.heartRate.charts.hrChart.resetZoom();
+    }
+
+    // Reset Accelerometer Chart
+    if (state.slidingWindow.accelerometer.charts.accelChart) {
+      state.slidingWindow.accelerometer.charts.accelChart.resetZoom();
+    }
+
+    // Hide the Reset Zoom button after resetting
+    toggleVisibility(elements.resetZoomBtn, false);
+
+    console.log('Zoom has been reset on all charts.');
+  };
+
+  // Event Listener for Reset Zoom Button
+  if (elements.resetZoomBtn) {
+    if (!elements.resetZoomBtn.dataset.listenerAttached) {
+      elements.resetZoomBtn.addEventListener('click', handleResetZoom);
+      elements.resetZoomBtn.dataset.listenerAttached = 'true';
+      console.log('Reset Zoom event listener attached.');
+    }
+  } else {
+    console.error('Reset Zoom Button not found!');
+  }
 
   /**
    * Clears all sliding window intervals to prevent memory leaks.
@@ -1563,6 +1992,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Append the sensors container to the chartContainer
+    elements.chartContainer.appendChild(createElement('h2', {}, 'Select Sensor to View Data'));
     elements.chartContainer.appendChild(sensorsContainer);
   };
 
@@ -1661,7 +2091,7 @@ document.addEventListener('DOMContentLoaded', () => {
     chartsContainer.appendChild(hrChartWrapper);
     elements.chartContainer.appendChild(chartsContainer);
 
-    // Initialize charts
+    // Initialize charts with zoom and pan
     const gsrChart = new Chart(gsrCanvas.getContext('2d'), {
       type: 'line',
       data: {
@@ -1678,14 +2108,14 @@ document.addEventListener('DOMContentLoaded', () => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false, // Disable animations for smoother updates
+        animation: false,
         scales: {
           x: {
             display: true,
             title: { display: true, text: 'Time (HH:MM:SS)' },
             ticks: {
-              maxRotation: 0, // Changed from 90 to 0 for horizontal labels
-              minRotation: 0  // Changed from 90 to 0 for horizontal labels
+              maxRotation: 0,
+              minRotation: 0
             }
           },
           y: {
@@ -1694,7 +2124,25 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         },
         plugins: {
-          legend: { display: true, position: 'top' }
+          legend: { display: true, position: 'top' },
+          zoom: { // Add this section
+            zoom: {
+              wheel: {
+                enabled: true, // Enable zooming with the mouse wheel
+              },
+              pinch: {
+                enabled: true // Enable zooming with pinch gestures (for touch devices)
+              },
+              mode: 'xy', // Allow zooming on both x and y axes
+            },
+            pan: {
+              enabled: true,
+              mode: 'xy',
+            },
+            onZoom: ({ chart }) => {
+              toggleVisibility(elements.resetZoomBtn, true);
+            }
+          }
         }
       }
     });
@@ -1715,14 +2163,14 @@ document.addEventListener('DOMContentLoaded', () => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false, // Disable animations for smoother updates
+        animation: false,
         scales: {
           x: {
             display: true,
             title: { display: true, text: 'Time (HH:MM:SS)' },
             ticks: {
-              maxRotation: 0, // Changed from 90 to 0 for horizontal labels
-              minRotation: 0  // Changed from 90 to 0 for horizontal labels
+              maxRotation: 0,
+              minRotation: 0
             }
           },
           y: {
@@ -1731,7 +2179,25 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         },
         plugins: {
-          legend: { display: true, position: 'top' }
+          legend: { display: true, position: 'top' },
+          zoom: { // Add this section
+            zoom: {
+              wheel: {
+                enabled: true,
+              },
+              pinch: {
+                enabled: true
+              },
+              mode: 'xy',
+            },
+            pan: {
+              enabled: true,
+              mode: 'xy',
+            },
+            onZoom: ({ chart }) => {
+              toggleVisibility(elements.resetZoomBtn, true);
+            }
+          }
         }
       }
     });
@@ -1790,14 +2256,39 @@ document.addEventListener('DOMContentLoaded', () => {
    * Plots Accelerometer data using Chart.js with a sliding window of size 10.
    * @param {Array} data - Array of data objects with X, Y, Z.
    */
+
+  const forceReflow = (element) => {
+    element.style.display = 'none';
+    element.offsetHeight; // Trigger reflow
+    element.style.display = 'block';
+  };
+
   const plotAccelerometerData = (data) => {
     if (!Array.isArray(data) || data.length === 0) {
       showAlert('No Accelerometer data to display.');
       return;
     }
+    console.log("Before showing video");
+    elements.sensorVideo.classList.remove('hidden');
+    forceReflow(elements.sensorVideo);
 
+    elements.sensorVideo.style.width = '150px';
+    elements.sensorVideo.style.height = '100px';
+    setTimeout(() => {
+      elements.sensorVideo.play();
+      console.log('Video dimensions after delay:', elements.sensorVideo.offsetWidth, elements.sensorVideo.offsetHeight);
+    }, 100); // Adjust delay if needed
+    console.log('Video element dimensions:', elements.sensorVideo.offsetWidth, elements.sensorVideo.offsetHeight);
+
+    elements.sensorVideo.play();
+    console.log("After showing video");
     // Inspect the first few entries for debugging
     console.log('Sample Accelerometer Data:', data.slice(0, 5));
+
+    elements.sensorVideo.addEventListener('loadedmetadata', () => {
+      console.log('Video loaded metadata:', elements.sensorVideo.offsetWidth, elements.sensorVideo.offsetHeight);
+      elements.sensorVideo.play(); // Play the video once loaded
+    });
 
     // Prepare data
     const timestamps = [];
@@ -1808,21 +2299,16 @@ document.addEventListener('DOMContentLoaded', () => {
     data.forEach((entry, index) => {
       let timeString;
 
-      if (entry.Actual_Time) {
-        // Assuming 'Actual_Time' is in 'YYYY-MM-DD HH:MM:SS.mmmmmm+TZ' format
-        // Extract 'HH:MM:SS' using the helper function
-        timeString = extractTime(entry.Actual_Time);
-      } else if (entry.Timestamp) {
-        // Assuming 'Timestamp' is in 'HH:MM:SS.mmmmmm+TZ' or similar format
-        // Extract 'HH:MM:SS' using the helper function
-        timeString = extractTime(entry.Timestamp);
+      if (entry.Date) {
+        // Extract time from 'Date' field
+        timeString = extractTime(entry.Date);
       } else {
-        console.warn(`Missing time fields at index ${index}:`, entry);
+        console.warn(`Missing 'Date' field at index ${index}:`, entry);
         timeString = '00:00:00'; // Default time
       }
 
       // Validate timeString format using regex
-      const timeRegex = /^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
+      const timeRegex = /^([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
       if (!timeRegex.test(timeString)) {
         console.warn(`Invalid time string at index ${index}:`, timeString);
         timeString = '00:00:00'; // Default time or skip this entry
@@ -1882,14 +2368,14 @@ document.addEventListener('DOMContentLoaded', () => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false, // Disable animations for smoother updates
+        animation: false,
         scales: {
           x: {
             display: true,
-            title: { display: true, text: 'Time (HH:MM:SS)' },
+            title: { display: true, text: 'Time (H:MM:SS)' },
             ticks: {
-              maxRotation: 0, // Changed from 90 to 0 for horizontal labels
-              minRotation: 0  // Changed from 90 to 0 for horizontal labels
+              maxRotation: 0,
+              minRotation: 0
             }
           },
           y: {
@@ -1898,7 +2384,25 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         },
         plugins: {
-          legend: { display: true, position: 'top' }
+          legend: { display: true, position: 'top' },
+          zoom: { // Add this section
+            zoom: {
+              wheel: {
+                enabled: true,
+              },
+              pinch: {
+                enabled: true
+              },
+              mode: 'xy',
+            },
+            pan: {
+              enabled: true,
+              mode: 'xy',
+            },
+            onZoom: ({ chart }) => {
+              toggleVisibility(elements.resetZoomBtn, true);
+            }
+          }
         }
       }
     });
@@ -1915,6 +2419,9 @@ document.addEventListener('DOMContentLoaded', () => {
     state.slidingWindow.accelerometer.intervalId = setInterval(() => {
       updateAccelerometerCharts();
     }, 1000); // Update every second
+
+    // Removed unconditional visibility toggle
+    // toggleVisibility(elements.resetZoomBtn, true);
   };
 
   /**
@@ -2113,7 +2620,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Prepare form data
+    if (state.selectedMode === 'Real-Time') {
+      // Handle Real-Time project creation by redirecting based on selected sensors
+      const sensors = state.selectedSensors;
+
+      if (sensors.length === 1) {
+        // Single sensor: redirect immediately
+        redirectToSensorIP(sensors[0]);
+      } else if (sensors.length > 1) {
+        // Multiple sensors: navigate to sensor tiles screen
+        navigateToRealTimeSensorTiles(sensors);
+      }
+
+      // Notify the user
+      showAlert('Real-Time project created. Redirecting to sensor dashboards.');
+
+      // Reset the form
+      resetCreateProjectForm();
+
+      // Exit the function to prevent further execution
+      return;
+    }
+
+    // Prepare form data for Offline projects
     const formData = new FormData();
     formData.append('name', projectName);
     formData.append('mode', state.selectedMode);
@@ -2127,7 +2656,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Send API request
+    // Send API request for Offline projects
     api.createProject(formData)
         .then(responseData => {
           if (responseData && responseData.project) {
@@ -2141,6 +2670,52 @@ document.addEventListener('DOMContentLoaded', () => {
           console.error('Error creating project:', error);
           showAlert('Error creating project: ' + (error.message || 'Unknown error'));
         });
+  };
+
+  /**
+   * Navigates to a Real-Time sensor tiles screen.
+   * @param {Array} sensors - Array of selected sensor names.
+   */
+  const navigateToRealTimeSensorTiles = (sensors) => {
+    // Clear existing content
+    clearElement(elements.chartContainer);
+
+    // Create a container for sensor tiles
+    const sensorsContainer = createElement('div', { className: 'sensors-container' });
+
+    sensors.forEach(sensorName => {
+      // Create a sensor tile
+      const sensorTile = createElement('div', { className: 'sensor-tile', 'data-sensor-name': sensorName });
+
+      // Set inner HTML for the sensor tile
+      sensorTile.innerHTML = `
+        <h3>${sensorName}</h3>
+        <p>Click to view ${sensorName} dashboard</p>
+      `;
+
+      // Add event listener for clicking the sensor tile
+      sensorTile.addEventListener('click', () => {
+        redirectToSensorIP(sensorName);
+      });
+
+      // Append the sensor tile to the sensors container
+      sensorsContainer.appendChild(sensorTile);
+    });
+
+    // Append the sensors container to the chartContainer
+    elements.chartContainer.appendChild(createElement('h2', {}, 'Select Sensor to View Dashboard'));
+    elements.chartContainer.appendChild(sensorsContainer);
+
+    // Update the current view
+    state.currentView = 'sensorTiles';
+
+    // Show chart container and hide dashboard
+    toggleVisibility(elements.dashboard, false);
+    toggleVisibility(elements.chartContainer, true);
+    toggleVisibility(elements.backToDashboard, true);
+
+    // Update the "Back to Dashboard" button's behavior
+    updateBackToDashboardButton();
   };
 
   /**
