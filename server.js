@@ -1,4 +1,4 @@
-``// server.js
+// server.js
 
 const express = require('express');
 const cors = require('cors');
@@ -9,8 +9,6 @@ const sequelize = require('./sequelize'); // Sequelize instance
 const fs = require('fs');
 const csv = require('csv-parser');
 require('dotenv').config();
-
-const { Project, Sensor, ProjectSensor, SensorFile } = models;
 
 const app = express();
 
@@ -93,14 +91,14 @@ app.post('/api/projects', upload.array('csvFiles'), async (req, res) => {
         // Start a transaction
         const result = await sequelize.transaction(async (t) => {
             // Create the project
-            const project = await Project.create({ name, mode }, { transaction: t });
+            const project = await models.Project.create({ name, mode }, { transaction: t });
 
             // Iterate over sensors and handle associations
             for (let i = 0; i < sensorArray.length; i++) {
                 const sensorName = sensorArray[i];
 
                 // Find or create the sensor
-                const [sensor, created] = await Sensor.findOrCreate({
+                const [sensor, created] = await models.Sensor.findOrCreate({
                     where: { name: sensorName },
                     defaults: { name: sensorName },
                     transaction: t,
@@ -112,7 +110,7 @@ app.post('/api/projects', upload.array('csvFiles'), async (req, res) => {
                 // If in Offline mode, associate SensorFiles
                 if (mode === 'Offline') {
                     const file = req.files[i]; // Assuming order matches
-                    await SensorFile.create({
+                    await models.SensorFile.create({
                         project_id: project.id,
                         sensor_id: sensor.id,
                         file_path: file.path
@@ -124,9 +122,9 @@ app.post('/api/projects', upload.array('csvFiles'), async (req, res) => {
         });
 
         // After the transaction block
-        const createdProject = await Project.findByPk(result.id, {
+        const createdProject = await models.Project.findByPk(result.id, {
             include: [{
-                model: Sensor,
+                model: models.Sensor,
                 through: { attributes: [] } // Exclude join table attributes
             }]
         });
@@ -156,9 +154,9 @@ app.post('/api/projects', upload.array('csvFiles'), async (req, res) => {
 // Get all projects
 app.get('/api/projects', async (req, res) => {
     try {
-        const projects = await Project.findAll({
+        const projects = await models.Project.findAll({
             include: [{
-                model: Sensor,
+                model: models.Sensor,
                 through: { attributes: [] } // Exclude join table attributes
             }]
         });
@@ -172,15 +170,15 @@ app.get('/api/projects', async (req, res) => {
 // Get a single project by ID
 app.get('/api/projects/:id', async (req, res) => {
     try {
-        const project = await Project.findByPk(req.params.id, {
+        const project = await models.Project.findByPk(req.params.id, {
             include: [{
-                model: Sensor,
+                model: models.Sensor,
                 through: { attributes: [] }
             }, {
-                model: SensorFile,
+                model: models.SensorFile,
                 as: 'sensorFiles',
                 include: [{
-                    model: Sensor,
+                    model: models.Sensor,
                     as: 'sensor'
                 }]
             }]
@@ -210,7 +208,7 @@ app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
             return res.status(400).json({ message: 'Invalid sensors format. Expected a JSON array.' });
         }
 
-        const project = await Project.findByPk(req.params.id);
+        const project = await models.Project.findByPk(req.params.id);
         if (!project) {
             return res.status(404).json({ message: 'Project not found.' });
         }
@@ -238,7 +236,7 @@ app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
                 const sensorName = sensorArray[i];
 
                 // Find or create the sensor
-                const [sensor, created] = await Sensor.findOrCreate({
+                const [sensor, created] = await models.Sensor.findOrCreate({
                     where: { name: sensorName },
                     defaults: { name: sensorName },
                     transaction: t,
@@ -250,7 +248,7 @@ app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
                 // If in Offline mode, associate SensorFiles
                 if (mode === 'Offline') {
                     const file = req.files[i]; // Assuming order matches
-                    await SensorFile.create({
+                    await models.SensorFile.create({
                         project_id: project.id,
                         sensor_id: sensor.id,
                         file_path: file.path
@@ -282,48 +280,56 @@ app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
     }
 });
 
-// Delete a project
+// DELETE /api/projects/:id
 app.delete('/api/projects/:id', async (req, res) => {
+    console.log(`Received DELETE request for project ID: ${req.params.id}`);
     try {
-        const project = await Project.findByPk(req.params.id);
+        const project = await models.Project.findByPk(req.params.id, {
+            include: [{
+                model: models.SensorFile,
+                as: 'sensorFiles'
+            }]
+        });
+
         if (!project) {
+            console.log(`Project with ID ${req.params.id} not found.`);
             return res.status(404).json({ message: 'Project not found.' });
         }
 
-        // Fetch associated SensorFiles to delete uploaded files
-        const sensorFiles = await SensorFile.findAll({
-            where: { project_id: project.id }
-        });
+        console.log(`Found project: ${project.name}. Proceeding to delete.`);
 
-        // Delete files from the filesystem
-        for (let sensorFile of sensorFiles) {
-            fs.unlink(sensorFile.file_path, (err) => {
-                if (err) console.error(`Error deleting file ${sensorFile.file_path}:`, err);
-            });
-        }
+        // Log the number of associated SensorFiles
+        const sensorFilesCount = project.sensorFiles ? project.sensorFiles.length : 0;
+        console.log(`Deleting ${sensorFilesCount} associated sensor file(s).`);
 
-        // Deleting the project will cascade delete related entries due to ON DELETE CASCADE
+        // Attempt to delete SensorFiles
+        await models.SensorFile.destroy({ where: { project_id: project.id } });
+        console.log(`Deleted ${sensorFilesCount} associated sensor file(s).`);
+
+        // Proceed to delete the project
         await project.destroy();
+        console.log(`Project with ID ${req.params.id} deleted successfully.`);
 
-        res.json({ message: 'Project deleted successfully.' });
+        res.status(200).json({ message: 'Project deleted successfully.' });
     } catch (error) {
-        console.error('Error deleting project:', error);
-        res.status(500).json({ message: 'Internal Server Error' });
+        console.error(`Error deleting project with ID ${req.params.id}:`, error);
+        res.status(500).json({ message: 'Internal Server Error', error: error.message });
     }
 });
+
 
 // Fetch project data (CSV parsing)
 app.get('/api/projects/:id/data', async (req, res) => {
     try {
-        const project = await Project.findByPk(req.params.id, {
+        const project = await models.Project.findByPk(req.params.id, {
             include: [{
-                model: Sensor,
+                model: models.Sensor,
                 through: { attributes: [] }
             }, {
-                model: SensorFile,
+                model: models.SensorFile,
                 as: 'sensorFiles',
                 include: [{
-                    model: Sensor,
+                    model: models.Sensor,
                     as: 'sensor'
                 }]
             }]

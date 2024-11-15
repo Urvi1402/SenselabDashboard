@@ -23,7 +23,17 @@ export function toggleVisibility(element, forceShow = null) {
 export function clearElement(parent) {
     parent.innerHTML = '';
 }
-
+/**
+ * Toggles the 'no-scroll' class on the body element.
+ * @param {boolean} shouldDisable
+ */
+export function toggleBodyScroll(shouldDisable) {
+    if (shouldDisable) {
+        document.body.classList.add('no-scroll');
+    } else {
+        document.body.classList.remove('no-scroll');
+    }
+}
 /**
  * Displays an alert with the given message.
  * @param {string} message

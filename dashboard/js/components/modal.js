@@ -1,6 +1,6 @@
-
 import { toggleVisibility } from '../utils.js';
-import { handleDeleteProject } from './projectTile.js'; // Correct import
+import { handleDeleteProject } from './projectTile.js';
+import { state } from '../state.js'; // Ensure state is imported
 
 export function initializeModal() {
     const modal = document.getElementById('myModal');
@@ -8,20 +8,18 @@ export function initializeModal() {
     const cancelDeleteBtn = document.getElementById('cancelDeleteProject');
     const confirmDeleteBtn = document.getElementById('confirmDeleteProject');
 
-    // Close Modal on 'X' Click
-    closeModalBtn.addEventListener('click', () => {
+    function cleanupModal() {
         toggleVisibility(modal, false);
-        // Reset the project to delete
-        const state = require('../state.js').state;
         state.projectToDelete = null;
+    }
+
+    closeModalBtn.addEventListener('click', () => {
+        cleanupModal();
     });
 
     // Close Modal on 'Cancel' Click
     cancelDeleteBtn.addEventListener('click', () => {
-        toggleVisibility(modal, false);
-        // Reset the project to delete
-        const state = require('../state.js').state;
-        state.projectToDelete = null;
+        cleanupModal();
     });
 
     // Confirm Deletion
@@ -32,9 +30,7 @@ export function initializeModal() {
     // Close Modal when clicking outside the modal content
     window.addEventListener('click', (event) => {
         if (event.target === modal) {
-            toggleVisibility(modal, false);
-            const state = require('../state.js').state;
-            state.projectToDelete = null;
+            cleanupModal();
         }
     });
 }

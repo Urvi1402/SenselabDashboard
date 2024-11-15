@@ -3,15 +3,16 @@ import {
     toggleVisibility,
     createElement,
     showAlert,
-    clearElement // Import clearElement
+    clearElement, toggleBodyScroll // Import clearElement
 } from '../utils.js';
 import { api } from '../api.js';
 import { state } from '../state.js';
 import { initializeSensorTiles } from './sensorTile.js';
-import { initializeModal } from './modal.js';
 import { plotHeartRateData, plotAccelerometerData } from './chart.js';
+import { initializeModal } from './modal.js';
 
 
+initializeModal();
 /**
  * Renders all projects onto the dashboard.
  */
@@ -95,7 +96,9 @@ function handleProjectOption(option, project) {
             renameProject(project);
             break;
         case 'delete':
-            confirmDeleteProject(project);
+            state.projectToDelete = project; // Set the project to delete *here*
+            const modal = document.getElementById('myModal');
+            toggleVisibility(modal, true);
             break;
         default:
             console.warn(`Unknown option: ${option}`);
@@ -254,21 +257,38 @@ export function clearSlidingWindowIntervals() {
  * Handles deleting a project.
  */
 export async function handleDeleteProject() {
-    const project = state.projectToDelete;
-    if (!project) {
-        showAlert('No project selected for deletion.');
-        return;
-    }
-
+    const modal = document.getElementById('myModal'); // Get modal outside try block
     try {
-        await api.deleteProject(project.id);
+        const project = state.projectToDelete; // Correctly access the project marked for deletion from state
+        if (!project) {
+            showAlert('No project selected for deletion.');
+            return;
+        }
+
+        const response = await api.deleteProject(project.id);
+
+        if (!response.ok) {
+            let errorMessage = "API Delete request failed.";
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorMessage;
+            } catch (e) {
+                // No JSON body, retain default error message
+            }
+            throw new Error(errorMessage); // Throw error to be caught in the catch block
+        }
+
+        // If successful, remove the project from the state and re-render
         state.projects = state.projects.filter(p => p.id !== project.id);
         renderProjects();
-        toggleVisibility(document.getElementById('myModal'), false);
-        state.projectToDelete = null; // Reset after deletion
         showAlert('Project deleted successfully.');
+
     } catch (error) {
         console.error('Error deleting project:', error);
-        showAlert('Error deleting project: ' + (error.message || 'Unknown error'));
+        showAlert('Error deleting project: ' + error.message); // Show error alert
+    } finally {
+        toggleVisibility(modal, false); // Close the modal in the finally block
+        toggleBodyScroll(false);
+        state.projectToDelete = null; // Clear projectToDelete
     }
 }

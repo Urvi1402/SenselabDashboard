@@ -1,7 +1,8 @@
 // /dashboard/js/components/sensorTile.js
-import { createElement, toggleVisibility, showAlert } from '../utils.js';
+import { createElement, toggleVisibility, showAlert, clearElement } from '../utils.js';
 import { redirectToSensorIP } from '../utils.js';
 import { state } from '../state.js';
+import { plotHeartRateData, plotAccelerometerData } from './chart.js';
 import { clearSlidingWindowIntervals } from './projectTile.js';
 
 /**
@@ -15,8 +16,7 @@ export function initializeSensorTiles(sensors, data = null) {
     const backToDashboardBtn = document.getElementById('backToDashboard');
 
     // Clear existing content
-    chartContainer.innerHTML = '';
-
+    clearElement(chartContainer);
     // Create a container for sensor tiles
     const sensorsContainer = createElement('div', { className: 'sensors-container' });
 
@@ -32,17 +32,16 @@ export function initializeSensorTiles(sensors, data = null) {
 
         // Add event listener for clicking the sensor tile
         sensorTile.addEventListener('click', () => {
+            clearElement(chartContainer); // Clear container once at the beginning
             if (data) {  // Offline mode, show charts
                 if (sensor.name === 'Heart Rate' && data.heartRate) {
-                    clearSlidingWindowIntervals(); // Clear before plotting new data
-                    clearElement(chartContainer); // Clear container before plotting
+                    clearSlidingWindowIntervals(); // Important: clear intervals
                     plotHeartRateData(data.heartRate);
-                    state.currentView = 'sensorGraph'; // Update view state
+                    state.currentView = 'sensorGraph';
                 } else if (sensor.name === 'Accelerometer' && data.accelerometer) {
-                    clearSlidingWindowIntervals(); // Clear before plotting new data
-                    clearElement(chartContainer); // Clear container before plotting
+                    clearSlidingWindowIntervals(); // Important: clear intervals
                     plotAccelerometerData(data.accelerometer);
-                    state.currentView = 'sensorGraph'; // Update view state
+                    state.currentView = 'sensorGraph';
                 } else {
                     showAlert(`No offline data available for ${sensor.name}. Redirecting to real-time dashboard.`);
                     redirectToSensorIP(sensor.name || sensor);
@@ -68,11 +67,14 @@ export function initializeSensorTiles(sensors, data = null) {
     toggleVisibility(chartContainer, true);
     toggleVisibility(backToDashboardBtn, true);
     const chartWrapper = document.querySelector('.chart-wrapper');
-    const sensorVideo = chartWrapper.querySelector('video'); // Find the video element
-
-    if (sensorVideo) {
-        sensorVideo.pause();
-        chartWrapper.removeChild(sensorVideo); // Remove the video element entirely
+    if (chartWrapper) { // Check if chartWrapper exists
+        const sensorVideo = chartWrapper.querySelector('video');
+        if (sensorVideo) { // Check if sensorVideo exists
+            sensorVideo.pause();
+            chartWrapper.removeChild(sensorVideo);
+        }
     }
+
+    // clearElement(chartContainer);
 
 }

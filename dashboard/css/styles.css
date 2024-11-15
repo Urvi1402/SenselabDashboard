@@ -1,12 +1,17 @@
 /* /dashboard/css/styles.css */
 
-body, html {
-  height: 100%;
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* Ensure body takes full viewport height */
   margin: 0;
   padding: 0;
-  overflow: hidden; /* Prevent overall page scrolling */
-  font-family: 'Roboto', Arial, sans-serif; /* Modern, clean font */
-  background-color: #f5f5f5; /* Subtle background color */
+  font-family: 'Roboto', Arial, sans-serif;
+  background-color: #f5f5f5;
+}
+
+html {
+  height: auto; /* Allow HTML to grow with content */
 }
 
 h1, h3 {
@@ -34,6 +39,7 @@ header {
   padding: 20px;
   text-align: center;
   margin-bottom: 20px;
+  height: 80px;
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); /* Soft shadow for elevation */
   border-radius: 8px; /* Slight corner rounding */
   position: relative;
@@ -69,7 +75,6 @@ button#createProjectBtn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
-
 /* =========================
    Modal Styles
 ========================= */
@@ -80,9 +85,10 @@ button#createProjectBtn:hover {
   top: 0;
   width: 100%; /* Full width */
   height: 100%; /* Full height */
-  overflow: hidden; /* Disable scrolling within modal */
   background-color: rgba(0,0,0,0.5); /* Black background with transparency */
-  display: none; /* Hidden by default */
+  display: flex; /* Use flexbox to center modal content */
+  justify-content: center; /* Center horizontally */
+  align-items: center; /* Center vertically */
 }
 
 .modal.hidden {
@@ -91,18 +97,20 @@ button#createProjectBtn:hover {
 
 .modal-content {
   background-color: white;
-  margin: 15% auto; /* 15% from the top and centered */
   padding: 20px;
   border: 1px solid #888;
   width: 90%; /* Responsive width */
   max-width: 500px; /* Limit the width of the modal */
   border-radius: 10px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  position: relative; /* Ensure positioning for the close button */
 }
 
 .close {
+  position: absolute; /* Position the close button inside the modal-content */
+  top: 10px;
+  right: 15px;
   color: #aaa;
-  float: right;
   font-size: 28px;
   font-weight: bold;
   cursor: pointer;
@@ -113,6 +121,7 @@ button#createProjectBtn:hover {
   color: black;
   text-decoration: none;
 }
+
 
 /* =========================
    Sidebar Styles
@@ -144,14 +153,15 @@ button#createProjectBtn:hover {
 ========================= */
 .dashboard {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* Responsive grid */
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   grid-gap: 20px;
-  max-width: 1200px; /* Adjust as necessary */
+  max-width: 1200px;
   margin: 20px auto;
   padding: 10px;
-  overflow: hidden; /* Prevent internal scrolling */
+  overflow: auto; /* Allow dashboard to scroll */
+  /* Added for flexbox layout adjustment */
+  flex-grow: 1;  /* Allow dashboard to take up available space */
 }
-
 /* =========================
    Widget (Project Tile) Styles
 ========================= */
@@ -259,12 +269,12 @@ button#createProjectBtn:hover {
    Chart Container Styles
 ========================= */
 #chartContainer {
+  flex-grow: 1; /* Allow chartContainer to expand and fill available space */
+  overflow: auto;  /* Allow chartContainer to scroll when content overflows */
   display: flex;
-  flex-direction: column;
-  height: 100%; /* Fill the viewport */
+  flex-direction: column; /* Ensure correct stacking for header and charts */
   padding: 20px;
   box-sizing: border-box;
-  overflow: hidden; /* Prevent internal scrolling */
 }
 
 .heart-rate-charts-container {

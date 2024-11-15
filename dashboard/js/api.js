@@ -77,18 +77,28 @@ export const api = {
         try {
             const response = await fetch(`${api.baseUrl}/projects/${projectId}`, {
                 method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json', // Optional
+                },
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Failed to delete project');
+                // Attempt to parse error message, if any
+                let errorMessage = 'Failed to delete project';
+                try {
+                    const errorData = await response.json();
+                    errorMessage = errorData.message || errorMessage;
+                } catch (e) {
+                    // No JSON body, retain default error message
+                }
+                throw new Error(errorMessage);
             }
 
-            return await response.json();
+            // Deletion was successful
+            return response;
         } catch (error) {
             console.error('API delete error:', error);
-            alert(error.message);
-            throw error;
+            throw error; // Re-throw the error to be handled by the caller
         }
     },
 

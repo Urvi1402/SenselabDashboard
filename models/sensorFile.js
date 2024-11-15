@@ -36,13 +36,13 @@ module.exports = (sequelize, DataTypes) => {
         SensorFile.belongsTo(models.Project, {
             foreignKey: 'project_id',
             as: 'project',
-            onDelete: 'CASCADE', // Add this line
+            onDelete: 'CASCADE',
         });
 
         SensorFile.belongsTo(models.Sensor, {
             foreignKey: 'sensor_id',
             as: 'sensor',
-            onDelete: 'CASCADE', // Add this line
+            onDelete: 'CASCADE',
         });
     };
 

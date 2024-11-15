@@ -23,15 +23,15 @@ module.exports = (sequelize, DataTypes) => {
             through: models.ProjectSensor,
             foreignKey: 'sensor_id',
             otherKey: 'project_id',
-            onDelete: 'CASCADE', // Add this line
-            hooks: true,          // Necessary for cascading deletes in many-to-many
+            onDelete: 'CASCADE',
+            // hooks: true, // Removed to prevent recursive deletions
         });
 
         Sensor.hasMany(models.SensorFile, {
             foreignKey: 'sensor_id',
             as: 'sensorFiles',
-            onDelete: 'CASCADE', // Add this line
-            hooks: true,          // Necessary for cascading deletes
+            onDelete: 'CASCADE',
+            // hooks: true, // Removed to prevent recursive deletions
         });
     };
 
