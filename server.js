@@ -91,7 +91,7 @@ app.post('/api/projects', upload.array('csvFiles'), async (req, res) => {
         // Start a transaction
         const result = await sequelize.transaction(async (t) => {
             // Create the project
-            const project = await models.Project.create({ name, mode }, { transaction: t });
+            const project = await models.Project.create({ name, mode}, { transaction: t });
 
             // Iterate over sensors and handle associations
             for (let i = 0; i < sensorArray.length; i++) {
@@ -227,7 +227,7 @@ app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
         // Start a transaction
         const result = await sequelize.transaction(async (t) => {
             // Update project details
-            await project.update({ name: name || project.name, mode: mode || project.mode }, { transaction: t });
+            await project.update({ name: name || project.name, mode: mode || project.mode}, { transaction: t });
 
             // Sync sensors (remove old associations and add new ones)
             await project.setSensors([]); // Remove existing associations
