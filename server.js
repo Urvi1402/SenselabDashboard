@@ -192,8 +192,7 @@ app.get('/api/projects/:id', async (req, res) => {
         res.status(500).json({ message: 'Internal Server Error' });
     }
 });
-
-// Update a project
+// Update Project Route Correction
 app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
     try {
         const { name, mode, sensors } = req.body;
@@ -208,7 +207,12 @@ app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
             return res.status(400).json({ message: 'Invalid sensors format. Expected a JSON array.' });
         }
 
-        const project = await models.Project.findByPk(req.params.id);
+        const project = await models.Project.findByPk(req.params.id, {
+            include: [{
+                model: models.SensorFile,
+                as: 'sensorFiles'
+            }]
+        });
         if (!project) {
             return res.status(404).json({ message: 'Project not found.' });
         }
@@ -226,10 +230,10 @@ app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
 
         // Start a transaction
         const result = await sequelize.transaction(async (t) => {
-            // Update project details
-            await project.update({ name: name || project.name, mode: mode || project.mode}, { transaction: t });
+            // Update the project
+            await project.update({ name: name || project.name, mode: mode || project.mode }, { transaction: t });
 
-            // Sync sensors (remove old associations and add new ones)
+            // Sync sensors: Remove old associations and add new ones
             await project.setSensors([]); // Remove existing associations
 
             for (let i = 0; i < sensorArray.length; i++) {
@@ -256,13 +260,24 @@ app.put('/api/projects/:id', upload.array('csvFiles'), async (req, res) => {
                 }
             }
 
+
+
             return project;
         });
 
-        res.json({
-            message: 'Project updated successfully.',
-            project: result
+        // After the transaction block
+        const createdProject = await models.Project.findByPk(result.id, {
+            include: [{
+                model: models.Sensor,
+                through: { attributes: [] } // Exclude join table attributes
+            }]
         });
+
+        res.status(200).json({
+            message: 'Project updated successfully.',
+            project: createdProject
+        });
+
     } catch (error) {
         console.error('Error updating project:', error);
 
@@ -317,8 +332,7 @@ app.delete('/api/projects/:id', async (req, res) => {
     }
 });
 
-
-// Fetch project data (CSV parsing)
+// Fetch Project Data Enhancement
 app.get('/api/projects/:id/data', async (req, res) => {
     try {
         const project = await models.Project.findByPk(req.params.id, {
@@ -352,10 +366,18 @@ app.get('/api/projects/:id/data', async (req, res) => {
             const sensorName = sensorFile.sensor.name;
             const filePath = sensorFile.file_path;
 
+            // Check if file exists before parsing
+            if (!fs.existsSync(filePath)) {
+                console.warn(`File not found: ${filePath}`);
+                continue;
+            }
+
             if (sensorName === 'Heart Rate') {
                 allData.heartRate = await parseCSVFile(filePath, 'Heart Rate');
             } else if (sensorName === 'Accelerometer') {
                 allData.accelerometer = await parseCSVFile(filePath, 'Accelerometer');
+            } else {
+                console.warn(`No handler for sensor: ${sensorName}`);
             }
         }
 

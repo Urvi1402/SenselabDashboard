@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Camera Module</title>
+        <style>
+            /* Centering the image container */
+            body {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                margin: 0;
+                background-color: #f0f0f0;
+                text-align: center;
+                flex-direction: column;
+            }
+            .image-container {
+                width: 640px;
+                height: 480px;
+                position: relative;
+            }
+            iframe {
+                width: 100%;
+                height: 100%;
+                position: absolute;
+                top: 0;
+                left: 0;
+                display: none;
+            }
+            iframe.active {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Camera module</h1>
+        <div class="image-container">
+        <iframe src="https://drive.google.com/file/d/1MkGtzdFoXKtEz2NlQZQ-BhVYaUT-GWBD/preview" width="640" height="480" allow="autoplay"></iframe>
+        </div>
+        <script>
+            // Get all iframes and set up interval for looping through them
+            const images = document.querySelectorAll('.image-container iframe');
+            let currentIndex = 0;
+
+            function showNextImage() {
+                // Remove 'active' class from all images
+                images.forEach(image => image.classList.remove('active'));
+                
+                // Add 'active' class to the current image
+                images[currentIndex].classList.add('active');
+                
+                // Move to the next image in the loop
+                currentIndex = (currentIndex + 1) % images.length;
+            }
+
+            // Set interval to change images every 3 seconds
+            setInterval(showNextImage, 3000);
+        </script>
+    </body>
+</html> 

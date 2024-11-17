@@ -136,6 +136,7 @@ button#createProjectBtn:hover {
   color: #333; /* Darker text */
   padding: 20px;
   z-index: 999; /* Below modal */
+  overflow-y: auto;
   transition: transform 0.3s ease-in-out;
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
   display: flex; /* Flexbox for layout */
@@ -443,3 +444,42 @@ button#createProjectBtn:hover {
 }
 
 /* Ensure the chart container has relative positioning to position the button absolutely within it */
+
+/* Sensor Tile Styles */
+.sensor-tile {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px; /* Space between elements */
+}
+
+.sensor-tile:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.sensor-icon {
+  width: 60px; /* Adjust size as needed */
+  height: 60px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.sensor-tile h3 {
+  font-size: 18px;
+  margin: 0;
+  color: #333;
+}
+
+.sensor-tile p {
+  margin: 5px 0 0 0;
+  color: #666;
+  font-size: 14px;
+}

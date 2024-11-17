@@ -94,6 +94,12 @@ export function redirectToSensorIP(sensorName) {
         window.open('http://192.168.228.20', '_blank'); // Redirect to Heart Rate IP
     } else if (sensorName === 'Accelerometer') {
         window.open('http://192.168.228.21', '_blank'); // Redirect to Accelerometer IP
+    } else if (sensorName === 'Position Locator') {
+        window.open('position_locator.html', '_blank'); // Open your HTML file
+    }else if (sensorName === 'Image Sensor') {
+        window.open('image_sensor.html', '_blank'); // Redirect to image sensor HTML
+    } else if (sensorName === 'Video') {
+        window.open('video_sensor.html', '_blank');   // Redirect to video sensor HTML
     } else {
         console.warn(`Unknown sensor type: ${sensorName}`);
         showAlert(`Unknown sensor type: ${sensorName}`);

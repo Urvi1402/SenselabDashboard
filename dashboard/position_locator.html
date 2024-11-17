@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direction Pointer and Position Locator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/loaders/FontLoader.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/geometries/TextGeometry.js"></script>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: white;
+            font-family: Arial, sans-serif;
+        }
+        h1 {
+            text-align: center;
+            width: 100%;
+            margin: 20px 0;
+        }
+        .container {
+            display: flex;
+            width: 100%;
+            height: 80vh;
+        }
+        #three-container {
+            flex: 1;
+            height: 100%;
+        }
+        #image-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            padding: 20px;
+        }
+        #image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+    <h1>Direction Pointer and Position Locator</h1>
+    <div class="container">
+        <div id="three-container"></div>
+        <div id="image-container">
+            <img src="https://png.pngtree.com/png-vector/20190508/ourmid/pngtree-sitting-old-man-png-image_905826.jpg" alt="Person Sitting Down">
+        </div>
+    </div>
+
+    <script>
+        // Define the acceleration readings
+        const accelerationX = 13; // Replace with your x-axis reading
+        const accelerationY = 17; // Replace with your y-axis reading
+        const accelerationZ = -9; // Replace with your z-axis reading
+
+        // Set up the scene, camera, and renderer
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / 2 / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth / 2, window.innerHeight * 0.8);
+        renderer.setClearColor(0xffffff, 1); // Set background color to white
+        document.getElementById('three-container').appendChild(renderer.domElement);
+
+        // Add AxesHelper to display the X, Y, and Z axes
+        const axesHelper = new THREE.AxesHelper(5);
+        scene.add(axesHelper);
+
+        // Load font and add labels for X, Y, and Z axes
+        const loader = new THREE.FontLoader();
+        loader.load('https://threejs.org/examples/fonts/helvetiker_regular.typeface.json', function(font) {
+            const textMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 }); // Set text color to black
+            
+            // X axis label
+            const xGeometry = new THREE.TextGeometry('X', { font: font, size: 0.5, height: 0.05 });
+            const xLabel = new THREE.Mesh(xGeometry, textMaterial);
+            xLabel.position.set(6, 0, 0); // Position farther along the X axis
+            scene.add(xLabel);
+
+            // Y axis label
+            const yGeometry = new THREE.TextGeometry('Y', { font: font, size: 0.5, height: 0.05 });
+            const yLabel = new THREE.Mesh(yGeometry, textMaterial);
+            yLabel.position.set(0, 6, 0); // Position farther along the Y axis
+            scene.add(yLabel);
+
+            // Z axis label
+            const zGeometry = new THREE.TextGeometry('Z', { font: font, size: 0.5, height: 0.05 });
+            const zLabel = new THREE.Mesh(zGeometry, textMaterial);
+            zLabel.position.set(0, 0, 6); // Position farther along the Z axis
+            scene.add(zLabel);
+        });
+
+        // Normalize the direction vector to get direction only
+        const direction = new THREE.Vector3(accelerationX, accelerationY, accelerationZ).normalize();
+
+        // Fixed length for the arrow
+        const arrowLength = 5;
+        const shaftRadius = 0.05; // Thickness of the arrow shaft
+        const headRadius = 0.35; // Thickness of the arrowhead
+        const headLength = 0.7; // Length of the arrowhead
+
+        // Create a cylinder geometry for the arrow shaft with a solid color
+        const shaftGeometry = new THREE.CylinderGeometry(shaftRadius, shaftRadius, arrowLength - headLength, 16);
+        const shaftMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000, wireframe: false });
+        const shaft = new THREE.Mesh(shaftGeometry, shaftMaterial);
+
+        // Rotate and position the shaft to align with the direction
+        shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction); // Aligns with the direction
+        shaft.position.copy(direction.clone().multiplyScalar((arrowLength - headLength) / 2)); // Center shaft in direction
+
+        // Create a cone geometry for the arrowhead with a wireframe color
+        const headGeometry = new THREE.ConeGeometry(headRadius, headLength, 16);
+        const headMaterial = new THREE.MeshBasicMaterial({ color: 0x0000ff, wireframe: true });
+        const head = new THREE.Mesh(headGeometry, headMaterial);
+
+        // Position the arrowhead at the end of the shaft
+        head.position.copy(direction.clone().multiplyScalar(arrowLength - headLength / 2));
+        head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction); // Aligns with the direction
+
+        // Add shaft and head to the scene
+        scene.add(shaft);
+        scene.add(head);
+
+        // Position the camera for better visibility of labels and arrow
+        camera.position.set(8, 8, 8); // Adjusted for better visibility of labels
+        camera.lookAt(scene.position);
+
+        // Add lighting
+        const light = new THREE.AmbientLight(0x404040); // Soft white light
+        scene.add(light);
+
+        // Render loop
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth / 2, window.innerHeight * 0.8);
+            camera.aspect = (window.innerWidth / 2) / (window.innerHeight * 0.8);
+            camera.updateProjectionMatrix();
+        });
+    </script>
+</body>
+</html>

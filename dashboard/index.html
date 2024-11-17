@@ -46,13 +46,31 @@
     <input type="radio" id="offline" name="mode" value="Offline"> Offline
   </label><br>
 
+  <!-- Existing Sensor Selection -->
   <h4>Select Sensors</h4>
-  <label>
-    <input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate
-  </label><br>
-  <label>
-    <input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer
-  </label><br>
+
+  <!-- Container for Offline Sensors -->
+  <div id="offlineSensorsContainer">
+    <label>
+      <input type="checkbox" id="heartRate" name="sensor" value="Heart Rate"> Heart Rate
+    </label><br>
+    <label>
+      <input type="checkbox" id="accelerometer" name="sensor" value="Accelerometer"> Accelerometer
+    </label><br>
+  </div>
+
+  <!-- Container for Real-Time Only Sensors -->
+  <div id="realTimeSensorsContainer">
+    <label>
+      <input type="checkbox" id="positionLocator" name="sensor" value="Position Locator"> Position Locator
+    </label><br>
+    <label>
+      <input type="checkbox" id="imageSensor" name="sensor" value="Image Sensor"> Image Sensor
+    </label><br>
+    <label>
+      <input type="checkbox" id="videoSensor" name="sensor" value="Video"> Video
+    </label><br>
+  </div>
 
   <!-- CSV File inputs for each sensor -->
   <div id="heartRateCSVContainer" class="csvInputContainer hidden">
@@ -64,6 +82,7 @@
     <h4>Select CSV File for Accelerometer</h4>
     <input type="file" id="accelerometerCSVFileInput" accept=".csv">
   </div>
+
 
   <button id="doneBtn">Done</button>
 </div>

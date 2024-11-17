@@ -1,18 +1,13 @@
-
-import {
-    toggleVisibility,
-    createElement,
-    showAlert,
-    clearElement, toggleBodyScroll // Import clearElement
-} from '../utils.js';
-import { api } from '../api.js';
-import { state } from '../state.js';
-import { initializeSensorTiles } from './sensorTile.js';
-import { plotHeartRateData, plotAccelerometerData } from './chart.js';
-import { initializeModal } from './modal.js';
-
+import {toggleVisibility, createElement, showAlert, clearElement, toggleBodyScroll} from '../utils.js';
+import {api} from '../api.js';
+import {state} from '../state.js';
+import {initializeSensorTiles} from './sensorTile.js';
+import {plotHeartRateData, plotAccelerometerData} from './chart.js';
+import {initializeModal} from './modal.js';
+import {redirectToSensorIP} from '../utils.js'; // Import here
 
 initializeModal();
+
 /**
  * Renders all projects onto the dashboard.
  */
@@ -33,7 +28,7 @@ export function renderProjects() {
  */
 export function createProjectTile(project) {
     // Create the project div element
-    const projectDiv = createElement('div', { className: 'widget', 'data-project-id': project.id });
+    const projectDiv = createElement('div', {className: 'widget', 'data-project-id': project.id});
 
     // Set the inner HTML content
     projectDiv.innerHTML = `
@@ -109,15 +104,35 @@ function handleProjectOption(option, project) {
  * Handles viewing a project.
  * @param {Object} project
  */
+// function viewProject(project) {
+//     if (project.mode === 'Real-Time') {
+//         handleRealTimeView(project);
+//     } else if (project.mode === 'Offline') {
+//         fetchAndDisplayOfflineData(project);
+//     } else {
+//         showAlert('Unknown project mode.');
+//     }
+// }
+
 function viewProject(project) {
-    if (project.mode === 'Real-Time') {
-        handleRealTimeView(project);
+    if (project.temp || project.mode === 'Real-Time') {
+        if (project.Sensors.length === 1) {
+            redirectToSensorIP(project.Sensors[0].name);
+        } else if (project.Sensors.length > 1) {
+            state.currentProjectData = null; // Ensure no offline data is used for real-time
+            initializeSensorTiles(project.Sensors, null); // **Replaced Line**
+            state.currentView = 'sensorTiles'; // Update the current view state
+        } else {
+            showAlert('No sensors associated with this project.');
+        }
     } else if (project.mode === 'Offline') {
         fetchAndDisplayOfflineData(project);
     } else {
         showAlert('Unknown project mode.');
     }
 }
+
+
 
 /**
  * Handles viewing a Real-Time project.
@@ -199,7 +214,7 @@ async function renameProject(project) {
     const newName = prompt('Enter the new project name:', project.name);
     if (newName && newName.trim() !== '') {
         try {
-            const responseData = await api.updateProject(project.id, { name: newName.trim() });
+            const responseData = await api.updateProject(project.id, {name: newName.trim()});
             if (responseData && responseData.project) {
                 // Update local state
                 const projectIndex = state.projects.findIndex(p => p.id === project.id);
@@ -253,6 +268,7 @@ export function clearSlidingWindowIntervals() {
         }
     });
 }
+
 /**
  * Handles deleting a project.
  */
