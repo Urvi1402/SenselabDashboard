@@ -158,6 +158,45 @@ button#createProjectBtn:hover {
    Sidebar Styles
 ========================= */
 
+
+
+/*.sidebar {*/
+/*  position: fixed;*/
+/*  top: 0;*/
+/*  right: 0; !* Positioned to the right *!*/
+/*  width: 300px;*/
+/*  max-height: calc(100vh - 40px);*/
+/*  background-color: #f0f0f0; !* Light grey background *!*/
+/*  color: #333; !* Darker text *!*/
+/*  padding: 20px;*/
+/*  z-index: 999; !* Below modal *!*/
+/*  !*overflow-y: auto;*!*/
+/*  transition: transform 0.3s ease-in-out;*/
+/*  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);*/
+/*  display: flex; !* Flexbox for layout *!*/
+/*  flex-direction: column;*/
+/*  gap: 20px; !* Space between sections *!*/
+/*  border-left: 2px solid #e0e0e0; !* Subtle left border *!*/
+/*  !*padding-top: 3rem;*!*/
+/*}*/
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 100%; /* Take full viewport height */
+  background-color: #f0f0f0;
+  color: #333;
+  padding: 20px;  /* Consistent padding */
+  z-index: 999;
+  transition: transform 0.3s ease-in-out;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid #e0e0e0;
+  padding-top: 3rem; /* Space for close button */
+}
 .sidebar-heading { /* New class for sidebar headings */
   font-size: 1.1rem; /* Increased font size */
   margin-bottom: 0.5rem;
@@ -174,33 +213,22 @@ button#createProjectBtn:hover {
   border: none;
 }
 .sidebar-content {
-  overflow-y: auto; /* Add scroll to content */
-  padding-right: 0.5rem; /* Adjust for scrollbar */
-
+  overflow-y: auto;  /* Scrollable content */
+  padding-right: 0.5rem;
+  margin-bottom: 1rem;  /* Spacing below content */
 }
-
-.sidebar {
-  position: fixed;
-  top: 0;
-  right: 0; /* Positioned to the right */
-  width: 300px;
-  height: 100%;
-  background-color: #f0f0f0; /* Light grey background */
-  color: #333; /* Darker text */
-  padding: 20px;
-  z-index: 999; /* Below modal */
-  overflow-y: auto;
-  transition: transform 0.3s ease-in-out;
-  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
-  display: flex; /* Flexbox for layout */
-  flex-direction: column;
-  gap: 20px; /* Space between sections */
-  border-left: 2px solid #e0e0e0; /* Subtle left border */
-  padding-top: 3rem;
-}
-
 .csvInputContainer {
   margin-top: 10px;
+}
+
+.form-container {
+  /* No flex-grow here */
+  /* Add padding or margin for spacing between form elements if needed */
+  padding-bottom: 20px; /* Example: adds spacing below form content */
+}
+
+.done-btn-container{
+  padding-top: 20px;
 }
 
 /* =========================
@@ -334,6 +362,8 @@ button#createProjectBtn:hover {
   cursor: pointer;
   transition: background-color 0.2s ease-in-out; /* Smooth transition on hover */
   margin-top: 1rem; /* Add some top margin for spacing */
+  align-self: flex-end; /* Align the button to the right (bottom of the sidebar) */
+  margin-bottom: 1rem;
 }
 
 #doneBtn:hover {

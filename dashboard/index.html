@@ -13,12 +13,6 @@
 </head>
 <body>
 
-<!--<header>-->
-<!--  <div class="header-content">-->
-<!--    <img src="assets/logo.png" alt="IMHI SenseLab Logo" class="logo">-->
-<!--    <h1 id="pageTitle">Hi, I'm IMHI SenseLab</h1>-->
-<!--  </div>-->
-<!--</header>-->
 
 <header>
   <div class="header-content">
@@ -43,11 +37,13 @@
 
 <!-- Sidebar for Project Creation -->
 <div id="sidebar" class="sidebar hidden">
-  <button id="closeSidebarBtn" class="close-sidebar-btn">×</button> <div class="sidebar-content"> </div>
-  <h4>Project Name</h4>
+  <button id="closeSidebarBtn" class="close-sidebar-btn">×</button>
+  <div class="sidebar-content"></div>
+  <div class="form-container">
+  <h4 class="sidebar-heading">Project Name</h4>
   <input type="text" id="projectName" name="projectName" placeholder="Enter project name" required>
 
-  <h4>Select Project Mode</h4>
+  <h4 class="sidebar-heading">Select Project Mode</h4>
   <label>
     <input type="radio" id="realTime" name="mode" value="Real-Time"> Real-Time
   </label><br>
@@ -56,7 +52,7 @@
   </label><br>
 
   <!-- Existing Sensor Selection -->
-  <h4>Select Sensors</h4>
+  <h4 class="sidebar-heading">Select Sensors</h4>
 
   <!-- Container for Offline Sensors -->
   <div id="offlineSensorsContainer">
@@ -96,8 +92,10 @@
   </div>
 
 
-  <button id="doneBtn">Done</button>
+    <div class="done-btn-container"> <button id="doneBtn">Done</button> </div>
 </div>
+</div>
+
 
 <!-- Main Dashboard for Projects -->
 <div class="dashboard" id="dashboard">
