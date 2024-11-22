@@ -257,7 +257,9 @@ button#createProjectBtn:hover {
   cursor: pointer;
   border: 1px solid #e3e6f0; /* Add a subtle border */
   position: relative; /* For menu positioning */
-  height: auto; /* Remove fixed height */
+  min-height: 150px;  /* Minimum height */
+  max-height: 350px; /* Maximum height */
+  overflow: hidden; /* Remove fixed height */
 }
 
 
