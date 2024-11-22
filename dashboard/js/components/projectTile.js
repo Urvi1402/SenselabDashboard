@@ -26,44 +26,108 @@ export function renderProjects() {
  * @param {Object} project
  * @returns {HTMLElement}
  */
+// export function createProjectTile(project) {
+//     // Create the project div element
+//     const projectDiv = createElement('div', {className: 'widget', 'data-project-id': project.id});
+//
+//     // Set the inner HTML content
+//     projectDiv.innerHTML = `
+//       <img src="assets/second.png" alt="Project ${project.id}">
+//     <h3>${project.name}</h3>
+//     <p>Mode: <strong>${project.mode}</strong></p>
+//     <p>Sensors: ${project.Sensors.map(sensor => sensor.name).join(', ')}</p>
+//     <div class="widget-menu">
+//       <i class="fas fa-ellipsis-v"></i>
+//       <div class="widget-options hidden">
+//         <div class="widget-option" data-option="view">View</div>
+//         <div class="widget-option" data-option="rename">Rename</div>
+//         <div class="widget-option" data-option="delete">Delete</div>
+//       </div>
+//     </div>
+//   `;
+//
+//     // Add event listener for the menu icon
+//     const widgetMenuIcon = projectDiv.querySelector('.widget-menu i');
+//     const widgetOptions = projectDiv.querySelector('.widget-options');
+//
+//     // Toggle the visibility of the options menu
+//     widgetMenuIcon.addEventListener('click', (event) => {
+//         event.stopPropagation();
+//         // Hide other open menus
+//         document.querySelectorAll('.widget-options.show').forEach(menu => {
+//             if (menu !== widgetOptions) {
+//                 menu.classList.remove('show');
+//             }
+//         });
+//         widgetOptions.classList.toggle('show');
+//     });
+//
+//     // Add event listener for option clicks using delegation
+//     projectDiv.addEventListener('click', (event) => {
+//         const optionElement = event.target.closest('.widget-option');
+//         if (optionElement) {
+//             const option = optionElement.getAttribute('data-option');
+//             console.log('Option clicked:', option, 'Project:', project); // Debug log
+//             handleProjectOption(option, project);
+//             // Hide the options menu after selection
+//             widgetOptions.classList.remove('show');
+//         }
+//     });
+//
+//     return projectDiv;
+// }
+
 export function createProjectTile(project) {
     // Create the project div element
-    const projectDiv = createElement('div', {className: 'widget', 'data-project-id': project.id});
+    const projectDiv = createElement('div', { className: 'widget', 'data-project-id': project.id });
 
     // Set the inner HTML content
     projectDiv.innerHTML = `
-    <img src="assets/second.png" alt="Project ${project.id}">
-    <h3>${project.name}</h3>
-    <p>Mode: <strong>${project.mode}</strong></p>
-    <p>Sensors: ${project.Sensors.map(sensor => sensor.name).join(', ')}</p>
-    <div class="widget-menu">
-      <i class="fas fa-ellipsis-v"></i>
-      <div class="widget-options hidden">
-        <div class="widget-option" data-option="view">View</div>
-        <div class="widget-option" data-option="rename">Rename</div>
-        <div class="widget-option" data-option="delete">Delete</div>
+      <img src="assets/second.png" alt="Project ${project.id}">
+      <h3>${project.name}</h3>
+      <p>Mode: <strong>${project.mode}</strong></p>
+      <p>Sensors: ${project.Sensors.map(sensor => sensor.name).join(', ')}</p>
+      <div class="widget-menu">
+        <i class="fas fa-ellipsis-v"></i>
+        <div class="widget-options hidden">
+          <div class="widget-option" data-option="view">View</div>
+          <div class="widget-option" data-option="rename">Rename</div>
+          <div class="widget-option" data-option="delete">Delete</div>
+        </div>
       </div>
-    </div>
-  `;
+    `;
 
-    // Add event listener for the menu icon
+    // Reference to the menu icon and options
     const widgetMenuIcon = projectDiv.querySelector('.widget-menu i');
     const widgetOptions = projectDiv.querySelector('.widget-options');
 
-    // Toggle the visibility of the options menu
-    widgetMenuIcon.addEventListener('click', (event) => {
-        event.stopPropagation();
+    // Toggle the visibility of the options menu when the tile is clicked
+    projectDiv.addEventListener('click', (event) => {
+        // Prevent propagation for the menu icon
+        if (event.target.closest('.widget-menu')) {
+            return; // Let the menu icon handle its click
+        }
+
         // Hide other open menus
         document.querySelectorAll('.widget-options.show').forEach(menu => {
             if (menu !== widgetOptions) {
                 menu.classList.remove('show');
             }
         });
+
+        // Toggle the visibility of the current menu
         widgetOptions.classList.toggle('show');
     });
 
-    // Add event listener for option clicks using delegation
-    projectDiv.addEventListener('click', (event) => {
+    // Close the menu when clicking outside of the widget
+    document.addEventListener('click', (event) => {
+        if (!projectDiv.contains(event.target)) {
+            widgetOptions.classList.remove('show');
+        }
+    });
+
+    // Add event listener for menu option clicks using delegation
+    widgetOptions.addEventListener('click', (event) => {
         const optionElement = event.target.closest('.widget-option');
         if (optionElement) {
             const option = optionElement.getAttribute('data-option');
