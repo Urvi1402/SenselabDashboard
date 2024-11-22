@@ -180,6 +180,7 @@ function handleProjectOption(option, project) {
 
 function viewProject(project) {
     if (project.temp || project.mode === 'Real-Time') {
+        toggleVisibility(document.getElementById('createProjectBtn'), false);
         if (project.Sensors.length === 1) {
             redirectToSensorIP(project.Sensors[0].name);
         } else if (project.Sensors.length > 1) {
@@ -190,6 +191,7 @@ function viewProject(project) {
             showAlert('No sensors associated with this project.');
         }
     } else if (project.mode === 'Offline') {
+        toggleVisibility(document.getElementById('createProjectBtn'), false);
         fetchAndDisplayOfflineData(project);
     } else {
         showAlert('Unknown project mode.');
@@ -232,6 +234,7 @@ async function fetchAndDisplayOfflineData(project) {
         toggleVisibility(document.getElementById('dashboard'), false);
         toggleVisibility(document.getElementById('chartContainer'), true);
         toggleVisibility(document.getElementById('backToDashboard'), true);
+        toggleVisibility(document.getElementById('createProjectBtn'), false);
         clearElement(document.getElementById('chartContainer'));
 
         // Fetch project data

@@ -30,6 +30,17 @@ h1 {
   gap: 20px; /* Space between logo and text */
 }
 
+
+header .logo1 {
+  height: 60px; /* Adjust height as needed */
+  width: auto; /* Maintain aspect ratio */
+}
+
+/* Ensure the title container takes up the remaining space */
+.title-container {
+  flex-grow: 1; /* Or a large number to allow title to push logo1 to the right */
+}
+
 /* =========================
    Header Styles
 ========================= */

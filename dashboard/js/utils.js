@@ -100,6 +100,8 @@ export function redirectToSensorIP(sensorName) {
         window.open('image_sensor.html', '_blank'); // Redirect to image sensor HTML
     } else if (sensorName === 'Video') {
         window.open('video_sensor.html', '_blank');   // Redirect to video sensor HTML
+    }  else if (sensorName === 'Letter Detector') {
+        window.open('http://192.168.1.100', '_blank'); // Replace with actual IP later
     } else {
         console.warn(`Unknown sensor type: ${sensorName}`);
         showAlert(`Unknown sensor type: ${sensorName}`);

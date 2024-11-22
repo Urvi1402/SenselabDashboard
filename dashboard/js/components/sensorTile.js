@@ -18,26 +18,22 @@ export function initializeSensorTiles(sensors, data = null) {
         const sensorTile = createElement('div', { className: 'sensor-tile', 'data-sensor-name': sensor.name || sensor });
 
         // Determine the image source based on the sensor name
-        let imgSrc = '../assets/first.png'; // Default to 'first.png' for all sensors
+        // const imgSrc = 'assets/second.png'; // Default to 'first.png' for all sensors
+        // console.log(imgSrc);
 
-        // if (sensor.name === 'Heart Rate' || sensor.name === 'Accelerometer') {
-        //     imgSrc = '../assets/first.png'; // Use 'first.png' for both Heart Rate and Accelerometer
-        // } else {
-        //     switch (sensor.name || sensor) {
-        //         case 'Position Locator':
-        //             imgSrc = '../assets/first.png';
-        //             break;
-        //         case 'Image Sensor':
-        //             imgSrc = '../assets/second.png';
-        //             break;
-        //         case 'Video':
-        //             imgSrc = '../assets/first.png';
-        //             break;
-        //         // Add more cases as needed for other sensors
-        //         default:
-        //             imgSrc = '../assets/first.png'; // Fallback image
-        //     }
-        // }
+        let imgSrc = 'assets/second.png'; // Default image
+
+        if (sensor.name === 'Accelerometer') {
+            imgSrc = 'assets/acc.jpg';
+        } else if (sensor.name === 'Heart Rate') {
+            imgSrc = 'assets/heartrate.jpg';
+        } // other cases can be added for more sensor types if needed
+
+        // sensorTile.innerHTML = `
+        //     <img src="assets/second.png" alt="${sensor.name || sensor} Icon" class="sensor-icon">
+        //     <h3>${sensor.name || sensor}</h3>
+        //     <p>Click to view ${sensor.name || sensor} dashboard</p>
+        // `;
 
         sensorTile.innerHTML = `
             <img src="${imgSrc}" alt="${sensor.name || sensor} Icon" class="sensor-icon">
@@ -76,6 +72,7 @@ export function initializeSensorTiles(sensors, data = null) {
     toggleVisibility(dashboard, false);
     toggleVisibility(chartContainer, true);
     toggleVisibility(backToDashboardBtn, true);
+    toggleVisibility(document.getElementById('createProjectBtn'), false);
 
     // Remove video if present
     const chartWrapper = document.querySelector('.chart-wrapper');
