@@ -91,12 +91,10 @@ export function extractTime(timeStr) {
  */
 export function redirectToSensorIP(sensorName) {
     if (sensorName === 'Heart Rate') {
-        window.open('http://192.168.228.20', '_blank'); // Redirect to Heart Rate IP
+        window.open('http://192.168.224.20', '_blank'); // Redirect to Heart Rate IP
     } else if (sensorName === 'Accelerometer') {
-        window.open('http://192.168.228.21', '_blank'); // Redirect to Accelerometer IP
-    } else if (sensorName === 'Position Locator') {
-        window.open('position_locator.html', '_blank'); // Open your HTML file
-    }else if (sensorName === 'Image Sensor') {
+        window.open('http://192.168.224.20', '_blank'); // Redirect to Accelerometer IP
+    } else if (sensorName === 'Image Sensor') {
         window.open('image_sensor.html', '_blank'); // Redirect to image sensor HTML
     } else if (sensorName === 'Video') {
         window.open('video_sensor.html', '_blank');   // Redirect to video sensor HTML
